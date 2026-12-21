@@ -9,18 +9,16 @@
  * medido en anillos (sigma). Cada modo tiene un bot sencillo que elige a qué anillo apuntar.
  */
 import { Azar } from '../src/motores/azar';
+import { type MemoriaBot, tandaBot } from '../src/motores/bot';
 import {
   type ConfigPartida,
   type Estado,
-  type Flecha,
   type Juego,
   type Tanda,
   type TipoDiana,
-  type Valor,
-  anillosImpresos,
+  anillo,
   asesino,
   batalla,
-  cricket,
   crearPartida,
   flechasDeLaRonda,
   necesitaRespuesta,
@@ -34,69 +32,11 @@ type Perfil = keyof typeof PERFILES;
 
 const MAX_RONDAS = 300;
 
-/** Una flecha apuntada al centro del anillo {@code objetivo} (10 = centro). */
-function tirar(azar: Azar, sigma: number, objetivo: number, diana: TipoDiana): Flecha {
-  const radio = objetivo >= 10 ? 0 : 10.5 - objetivo;
-  const angulo = azar.siguiente() * 2 * Math.PI;
-  const [gx, gy] = gauss(azar);
-  const x = radio * Math.cos(angulo) + gx * sigma;
-  const y = radio * Math.sin(angulo) + gy * sigma;
-  const d = Math.hypot(x, y);
-  const minimo = Math.min(...anillosImpresos(diana));
-  const a = 10 - Math.floor(d);
-  if (a < minimo) return { valor: 'M', distancia: null };
-  const valor: Valor = d < 0.5 ? 'X' : (String(a) as Valor);
-  return { valor, distancia: Math.round(d * 100) / 100 };
-}
-
-function gauss(azar: Azar): [number, number] {
-  const u = Math.max(azar.siguiente(), 1e-12);
-  const v = azar.siguiente();
-  const r = Math.sqrt(-2 * Math.log(u));
-  return [r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)];
-}
-
-function valorNum(f: Flecha): number {
-  return f.valor === 'M' ? 0 : f.valor === 'X' ? 10 : Number(f.valor);
-}
-
 /** Lo que cada jugador sabe en su móvil: secretos y pistas de Batalla Naval. */
 interface Memoria {
   secretos: unknown[];
-  /** Batalla Naval: anillos que aún pueden tener barco y anillos tocados sin hundir, por tirador. */
   candidatos: Set<number>[];
   tocados: Set<number>[];
-}
-
-function apuntar(e: Estado, j: number, m: Memoria, azar: Azar, suma: number, quedan: number): number {
-  if (e.fase === 'DESEMPATE') return 10;
-  switch (e.juego) {
-    case 'CRICKET': {
-      const mio = e.anillos.find((a) => !cricket.abierto(e, j, a));
-      return mio ?? e.anillos.find((a) => !cricket.abierto(e, 1 - j, a)) ?? 10;
-    }
-    case 'ESCALERA': {
-      const lado = e.lados[e.equipos.findIndex((eq) => eq.includes(j))];
-      return e.escalones[Math.min(lado?.escalon ?? 0, e.escalones.length - 1)] ?? 10;
-    }
-    case 'POKER':
-      return 10;
-    case 'CAZADOR': {
-      const falta = e.objetivo - suma;
-      return Math.max(1, Math.min(10, Math.round(falta / quedan)));
-    }
-    case 'BATALLA_NAVAL': {
-      const t = [...(m.tocados[j] ?? [])];
-      if (t.length) return t[0] as number;
-      const c = [...(m.candidatos[j] ?? [])];
-      return c.length ? azar.elegir(c) : 10;
-    }
-    case 'ASESINO': {
-      const mio = m.secretos[j] as number;
-      const libres = e.anillos.filter((a) => a !== mio && !e.revelados.includes(a));
-      return libres.length ? azar.elegir(libres) : 10;
-    }
-  }
 }
 
 function jugar(config: ConfigPartida, sigmas: number[]): number {
@@ -120,14 +60,12 @@ function jugar(config: ConfigPartida, sigmas: number[]): number {
     const n = flechasDeLaRonda(e);
     const tandas: (Tanda | null)[] = quien.map((t, j) => {
       if (!t) return null;
-      const flechas: Flecha[] = [];
-      let suma = 0;
-      for (let k = 0; k < n; k++) {
-        const f = tirar(azar, sigmas[j] as number, apuntar(e, j, m, azar, suma, n - k), config.diana);
-        suma += valorNum(f);
-        flechas.push(f);
-      }
-      return flechas;
+      const mj: MemoriaBot = {
+        anillo: e.juego === 'ASESINO' ? (m.secretos[j] as number) : undefined,
+        candidatos: m.candidatos[j],
+        tocados: m.tocados[j],
+      };
+      return tandaBot(e, j, mj, azar, sigmas[j] as number, config.diana, n);
     });
     const respuestas = quien.map((_, j) => (necesitaRespuesta(e, j) ? responder(e, m.secretos[j], j, tandas) : null));
     if (e.juego === 'BATALLA_NAVAL' && e.fase === 'JUGANDO') {
@@ -135,7 +73,7 @@ function jugar(config: ConfigPartida, sigmas: number[]): number {
       for (const j of [0, 1]) {
         const r = respuestas[1 - j] as batalla.RespuestaBatallaNaval;
         (tandas[j] ?? []).forEach((f, k) => {
-          const a = valorNum(f);
+          const a = anillo(f.valor);
           const d = r.disparos[k];
           if (d === 'AGUA') m.candidatos[j]?.delete(a);
           if (d === 'TOCADO') m.tocados[j]?.add(a);

@@ -70,6 +70,13 @@ const DIANAS: OpcionDiana[] = [
             </label>
           }
           <button type="submit" class="principal grande" [disabled]="creando()">{{ creando() ? 'Creando…' : 'Crear reto' }}</button>
+          @if (contraAlicia()) {
+            <button type="button" class="grande" [disabled]="creando()" (click)="crear(true)">🏹 Jugar contra Alicia</button>
+            <p class="pequeno secundario">
+              ¿Sin nadie con quien jugar? Alicia, la rival virtual de ArcheryTrack, tira como tú en tus últimas tiradas con esta
+              diana, un poco mejor, y no se calla. Tú tiras en tu diana y ella en la suya.
+            </p>
+          }
         </form>
         @if (error(); as e) {
           <p class="error" role="alert">{{ e }}</p>
@@ -108,6 +115,12 @@ export class Nuevo {
     const j = this.juego() as Juego;
     return j === 'ESCALERA' ? duracionResumen(j, this.jugadoresEscalera(), this.modoEscalera()) : duracionResumen(j);
   });
+  /** Alicia juega los modos de 1 contra 1 (Escalera, solo si es 1 contra 1). */
+  protected readonly contraAlicia = computed(() => {
+    const j = this.info();
+    if (!j || !j.jugadores.includes(2)) return false;
+    return j.juego !== 'ESCALERA' || this.jugadoresEscalera() === 2;
+  });
   protected readonly creando = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -116,7 +129,7 @@ export class Nuevo {
     this.distancia = DIANAS.find((d) => d.tipo === t)?.distancia ?? this.distancia;
   }
 
-  protected async crear(): Promise<void> {
+  protected async crear(contraAlicia = false): Promise<void> {
     const juego = this.juego() as Juego;
     const c: ConfigReto = {
       juego,
@@ -130,7 +143,9 @@ export class Nuevo {
     this.creando.set(true);
     this.error.set(null);
     try {
-      const codigo = await this.retos.crear(c, juego === 'ESCALERA' ? this.jugadoresEscalera() : undefined);
+      const codigo = contraAlicia
+        ? await this.retos.crearContraAlicia(c)
+        : await this.retos.crear(c, juego === 'ESCALERA' ? this.jugadoresEscalera() : undefined);
       await this.router.navigate(['/reto', codigo]);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));

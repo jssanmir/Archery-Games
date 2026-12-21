@@ -89,6 +89,15 @@ export interface Reto {
   actualizado: string;
 }
 
+/** Lo que devuelve `GET /api/rival`: el reparto de valores de las tiradas recientes del arquero. */
+export interface PerfilRival {
+  tiradas: number;
+  flechas: number;
+  mediaFlecha: number | null;
+  mismaDistancia: boolean;
+  valores: Record<string, number>;
+}
+
 export interface NuevoReto {
   juego: string;
   config: unknown;
@@ -178,6 +187,15 @@ export class ArcheryTrackApi {
   async sincronizar(cuerpo: unknown): Promise<{ id: number }> {
     const r = await this.peticion<{ id: number }>('POST', '/api/sesiones/sincronizar', cuerpo);
     return { id: r.id };
+  }
+
+  /**
+   * Cuántas flechas de cada valor tiene el arquero en sus tiradas recientes con esa diana: con eso tira el
+   * rival virtual. `rival` y `sesionId` solo sirven para contar el duelo en el panel de uso de ArcheryTrack.
+   */
+  rival(q: { disciplina: string; tipoDiana: string; distancia: number; rival: string }): Promise<PerfilRival> {
+    const p = new URLSearchParams({ disciplina: q.disciplina, tipoDiana: q.tipoDiana, distancia: String(q.distancia), rival: q.rival });
+    return this.peticion<PerfilRival>('GET', `/api/rival?${p}`);
   }
 
   crearReto(r: NuevoReto): Promise<Reto> {

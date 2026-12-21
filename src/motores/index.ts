@@ -5,6 +5,7 @@
  */
 import * as asesino from './asesino';
 import * as batalla from './batalla-naval';
+import * as bot from './bot';
 import * as cazador from './cazador';
 import * as cricket from './cricket';
 import * as escalera from './escalera';
@@ -12,7 +13,7 @@ import * as poker from './poker';
 import { type EstadoBase, type Flecha, type Juego, type Resultado, type Tanda, type TipoDiana, resolverDesempate } from './comun';
 
 export * from './comun';
-export { asesino, batalla, cazador, cricket, escalera, poker };
+export { asesino, batalla, bot, cazador, cricket, escalera, poker };
 
 export type Estado =
   | cricket.EstadoCricket

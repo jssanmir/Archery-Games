@@ -1,6 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { almacenLocal } from '../almacen';
-import { ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
+import { type ArcheryTrackApi, ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
+import { type NivelAlicia, nivelAlicia } from '../alicia/alicia';
+import { RetosLocales } from '../alicia/retos-locales';
 import { Cuenta } from '../archerytrack/cuenta.service';
 import { Sincronizacion } from '../archerytrack/sincronizacion.service';
 import { batalla } from '../../motores';
@@ -15,7 +17,20 @@ import {
   repartoDelModo,
   respuestaPendiente,
 } from './partida-reto';
-import { clienteId, cuerpoSincronizar } from './registro';
+import { clienteId, cuerpoSincronizar, disciplinaDe } from './registro';
+
+/** Lo que hace falta de ArcheryTrack para jugar un reto ya creado; los duelos contra Alicia lo hacen en el móvil. */
+type ServidorRetos = Pick<ArcheryTrackApi, 'verReto' | 'empezarReto' | 'guardarSecreto' | 'enviarMensaje' | 'terminarReto'>;
+
+function servidorLocal(l: RetosLocales): ServidorRetos {
+  return {
+    verReto: async (c, desde) => l.ver(c, desde),
+    empezarReto: async (c) => l.ver(c),
+    guardarSecreto: async (c, s) => l.guardarSecreto(c, s),
+    enviarMensaje: async (c, ronda, tipo, datos) => l.enviarMensaje(c, ronda, tipo, datos),
+    terminarReto: async (c) => l.terminar(c),
+  };
+}
 
 /** Cada cuánto se preguntan los mensajes nuevos mientras se juega o se espera. */
 export const CADA_MS = 2500;
@@ -29,6 +44,8 @@ export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
   private readonly sincronizacion = inject(Sincronizacion);
   private readonly ultimo = almacenLocal('ag.reto');
+  private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
+  private readonly servidorLocal = servidorLocal(this.locales);
 
   readonly reto = signal<Reto | null>(null);
   readonly mensajes = signal<MensajeReto[]>([]);
@@ -58,6 +75,12 @@ export class RetoEnCurso {
     return !!p && yo !== null && p.faltanTandas.includes(yo);
   });
 
+  /** Nivel de Alicia si el reto en curso es un duelo contra ella; null si es un reto entre móviles. */
+  readonly alicia = computed<NivelAlicia | null>(() => {
+    const r = this.reto();
+    return r ? this.locales.nivel(r.codigo) : null;
+  });
+
   /** Código del último reto abierto en este móvil, para volver a él. */
   ultimoCodigo(): string | null {
     return this.ultimo.leer() || null;
@@ -67,6 +90,19 @@ export class RetoEnCurso {
   async crear(c: ConfigReto, jugadores?: number): Promise<string> {
     const { min, max } = jugadores ? { min: jugadores, max: jugadores } : jugadoresDelModo(c.juego);
     const r = await this.cuenta.api.crearReto({ juego: c.juego, config: c, minJugadores: min, maxJugadores: max, reparto: repartoDelModo(c) });
+    this.poner(r, []);
+    return r.codigo;
+  }
+
+  /**
+   * Duelo contra Alicia: tira con el nivel del arquero en sus tiradas recientes con esa diana (si no se puede
+   * preguntar a ArcheryTrack, como un arquero medio). Empieza sin esperar a nadie.
+   */
+  async crearContraAlicia(c: ConfigReto): Promise<string> {
+    const perfil = await this.cuenta.api
+      .rival({ disciplina: disciplinaDe(c), tipoDiana: c.diana, distancia: c.distancia, rival: 'ALICIA' })
+      .catch(() => null);
+    const r = this.locales.crear(c, this.cuenta.usuario()?.nombre ?? 'Tú', nivelAlicia(perfil, this.locales.ganoUltimo()));
     this.poner(r, []);
     return r.codigo;
   }
@@ -98,7 +134,7 @@ export class RetoEnCurso {
   async empezar(): Promise<void> {
     const r = this.reto();
     if (!r) return;
-    await this.accion(async () => this.poner(await this.cuenta.api.empezarReto(r.codigo), this.mensajes()));
+    await this.accion(async () => this.poner(await this.servidor(r.codigo).empezarReto(r.codigo), this.mensajes()));
     await this.alDia();
   }
 
@@ -106,7 +142,7 @@ export class RetoEnCurso {
   async cancelar(): Promise<void> {
     const r = this.reto();
     if (!r) return;
-    await this.accion(async () => this.poner(await this.cuenta.api.terminarReto(r.codigo), this.mensajes()));
+    await this.accion(async () => this.poner(await this.servidor(r.codigo).terminarReto(r.codigo), this.mensajes()));
     this.ultimo.escribir('');
   }
 
@@ -115,7 +151,7 @@ export class RetoEnCurso {
     const p = this.partida();
     if (!r || !p || !this.meToca()) return;
     await this.accion(async () => {
-      const m = await this.cuenta.api.enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
+      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
       this.añadir([m]);
     });
     await this.alDia();
@@ -125,7 +161,7 @@ export class RetoEnCurso {
     if (this.temporizador) clearTimeout(this.temporizador);
     try {
       const desde = this.mensajes().at(-1)?.id ?? 0;
-      const r = await this.cuenta.api.verReto(codigo, desde);
+      const r = await this.servidor(codigo).verReto(codigo, desde);
       this.poner(r, [...this.mensajes(), ...r.mensajes]);
       this.error.set(null);
       await this.alDia();
@@ -149,7 +185,7 @@ export class RetoEnCurso {
     if (c.juego === 'BATALLA_NAVAL' && r.miSecreto == null && p.estado.juego === 'BATALLA_NAVAL') {
       const secreto = batalla.crearSecreto(p.estado, (Math.random() * 2 ** 32) >>> 0);
       try {
-        this.poner(await this.cuenta.api.guardarSecreto(r.codigo, secreto), this.mensajes());
+        this.poner(await this.servidor(r.codigo).guardarSecreto(r.codigo, secreto), this.mensajes());
       } catch (e) {
         // Otro intento ya lo guardó: se lee en el siguiente refresco
         if (!(e instanceof ErrorApi && e.estado === 409)) throw e;
@@ -158,13 +194,13 @@ export class RetoEnCurso {
     }
     const respuesta = respuestaPendiente(p, yo, leerSecreto(c.juego, this.reto()?.miSecreto));
     if (respuesta !== undefined) {
-      const m = await this.cuenta.api.enviarMensaje(r.codigo, p.paso, RESPUESTA, respuesta);
+      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, RESPUESTA, respuesta);
       this.añadir([m]);
       return this.alDia();
     }
     if (p.estado.fase === 'TERMINADA' && !this.subida) {
       this.subida = true;
-      if (r.estado === 'EN_JUEGO') this.poner(await this.cuenta.api.terminarReto(r.codigo).catch(() => r), this.mensajes());
+      if (r.estado === 'EN_JUEGO') this.poner(await this.servidor(r.codigo).terminarReto(r.codigo).catch(() => r), this.mensajes());
       const orden = yo + 1;
       this.sincronizacion.poner(
         clienteId(r.codigo, orden),
@@ -173,6 +209,10 @@ export class RetoEnCurso {
       void this.sincronizacion.procesar();
       this.ultimo.escribir('');
     }
+  }
+
+  private servidor(codigo: string): ServidorRetos {
+    return this.locales.es(codigo) ? this.servidorLocal : this.cuenta.api;
   }
 
   private poner(r: Reto, mensajes: MensajeReto[]): void {

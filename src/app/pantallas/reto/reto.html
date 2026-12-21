@@ -57,6 +57,16 @@
           }
         </section>
 
+        @if (fraseAlicia(); as f) {
+          <section class="tarjeta alicia" aria-live="polite">
+            <span class="cara" aria-hidden="true">🏹</span>
+            <div>
+              <strong>Alicia</strong>
+              <p>{{ f }}</p>
+            </div>
+          </section>
+        }
+
         @if (ganador(); as g) {
           <section class="tarjeta aviso centrado">
             <h2>🏆 Gana {{ g }}</h2>
@@ -66,6 +76,9 @@
             <div class="botones centrado-botones">
               @if (enlaceTirada(); as url) {
                 <a class="boton" [href]="url" target="_blank" rel="noopener">Ver en ArcheryTrack</a>
+              }
+              @if (retos.alicia()) {
+                <a class="boton" [routerLink]="['/nuevo', r.juego]">Otro duelo con Alicia</a>
               }
               <a routerLink="/" class="boton principal">Volver al inicio</a>
             </div>
@@ -123,7 +136,7 @@
           <section class="tarjeta centrado">
             <p class="consigna">{{ consigna() }}</p>
             @if (esperandoA(); as a) {
-              <p class="secundario">Esperando la tanda de {{ a }}…</p>
+              <p class="secundario">{{ retos.alicia() ? 'Alicia está tirando…' : 'Esperando la tanda de ' + a + '…' }}</p>
             } @else if (p.faltanRespuestas.length) {
               <p class="secundario">Comprobando los impactos…</p>
             }
