@@ -106,6 +106,20 @@ Documento de diseño funcional para los modos de juego basados en el registro de
 
 ---
 
+## Jugar contra Alicia (rival virtual)
+
+En los modos de 1 contra 1 (Cricket, Batalla Naval, Escalera 1 vs 1, Poker y El Cazador) se puede jugar
+contra Alicia, la rival virtual de ArcheryTrack, sin nadie más:
+
+- Tira con tu nivel: tu media por flecha en tus tiradas recientes con esa diana (`GET /api/rival` de
+  ArcheryTrack), +1 % y oscilando ±5 % de una tanda a otra. Sin historial, como un arquero de 8 por flecha.
+- **Revancha:** si le ganaste el último duelo, en el siguiente tira tu media +6 %.
+- Juega con estrategia: apunta a los anillos que le faltan en Cricket, a su escalón en Escalera, a la suma
+  exacta en El Cazador y persigue los barcos que ha tocado en Batalla Naval (cada flecha se simula con un error
+  gaussiano en anillos, como en el simulador).
+- Comenta la partida con su tono de siempre. El duelo vive en el móvil (no pasa por `/api/retos-juego`) y, al
+  terminar, tus flechas se guardan en tu historial de ArcheryTrack como cualquier reto.
+
 ## Reglas aclaradas (decididas el 21-12-2026)
 
 Casos que las reglas de arriba no resolvían. Mandan sobre cualquier lectura anterior.

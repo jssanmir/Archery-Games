@@ -1,0 +1,276 @@
+# Ficha del App Store · Archery Games (generada con scripts/tienda/ficha_app_store.py)
+# Límites: nombre 30, subtítulo 30, texto promocional 170, palabras clave 100, descripción 4000.
+# Se pega en App Store Connect → la app → versión → idioma (arriba a la derecha).
+
+<es-ES> Español (España)
+[nombre] (28/30)
+Archery Games: retos de tiro
+[subtitulo] (22/30)
+Retos de tiro con arco
+[promocional] (140/170)
+Cricket, Poker, Batalla Naval y más con tus flechas de verdad. Reta con un QR: cada arquero apunta en su móvil y el marcador se ve en todos.
+[claves] (97/100)
+tiro con arco,arco,arquero,diana,juegos,reto,flechas,recurvo,compuesto,ArcheryTrack,cricket,poker
+[descripcion] (1817/4000)
+Convierte cualquier entreno de tiro con arco en un reto. Cada arquero tira en su diana de verdad y apunta sus flechas en su propio móvil: la app calcula el marcador para todos a la vez.
+
+RETA CON UN QR
+• Elige el modo y la diana, y enseña el QR en tu pantalla.
+• Los demás lo escanean con Archery Games (o escriben el código de 6 letras) y empieza la partida.
+• De 2 a 4 arqueros, cada uno con su móvil. Nadie tiene que apuntar por los demás.
+
+SEIS MODOS DE JUEGO
+• Cricket de Diana: abre y cierra los anillos del 10 al 5 y puntúa donde tu rival aún no ha cerrado.
+• Batalla Naval: hunde los 3 barcos escondidos en los anillos del rival. Agua, tocado o hundido.
+• Escalera Inteligente: baja del 10 al 5 (o al 1) con 3 impactos por escalón. La racha resta al rival. 1 contra 1 o 2 contra 2.
+• Poker de Flechas: cada tanda es una mano. Trío, escalera, pareja o carta alta quitan vida a los demás.
+• El Cazador: suma exacta. Clava el número de cada ronda con tus 3 flechas sin pasarte.
+• Asesino: cada uno tiene un anillo secreto. Acierta el de los demás y evita el tuyo.
+
+PENSADO PARA LA LÍNEA DE TIRO
+• Marca cada flecha tocando la diana, con lupa para afinar, o con el botón de fallo.
+• Diana completa, triple de 40 cm o reducida de 80 cm: cada modo se adapta a los anillos impresos.
+• Empates resueltos como en competición: flecha de desempate, gana la de más valor y, si valen lo mismo, la más cercana al centro.
+• Reglas de cada modo dentro de la app y duración estimada según el nivel.
+
+UN ENTRENO QUE CUENTA
+• Cada partida se guarda en tu historial de ArcheryTrack como entreno de juego, con todas tus flechas y su posición.
+• Suma a tu volumen de flechas sin tocar tus medias de competición.
+• Al terminar verás el resumen de todas las rondas.
+
+Necesitas una cuenta de ArcheryTrack (gratis). Entra con tu email.
+</es-ES>
+
+<en-US> English (U.S.)
+[nombre] (29/30)
+Archery Games: Bow Challenges
+[subtitulo] (28/30)
+Archery games and challenges
+[promocional] (146/170)
+Cricket, Poker, Battleship and more with your real arrows. Challenge with a QR: each archer scores on their own phone and everyone sees the board.
+[claves] (92/100)
+archery,bow,archer,target,games,challenge,arrows,recurve,compound,ArcheryTrack,cricket,poker
+[descripcion] (1787/4000)
+Turn any archery practice into a challenge. Every archer shoots at their own real target and records their arrows on their own phone: the app works out the score for everyone at once.
+
+CHALLENGE WITH A QR CODE
+• Pick a game and a target face, and show the QR code on your screen.
+• The others scan it with Archery Games (or type the 6-letter code) and the game begins.
+• 2 to 4 archers, each with their own phone. Nobody has to score for anyone else.
+
+SIX GAME MODES
+• Target Cricket: open and close rings 10 to 5 and score where your opponent hasn't closed yet.
+• Battleship: sink the 3 ships hidden in your opponent's rings. Miss, hit or sunk.
+• Smart Ladder: work down from 10 to 5 (or to 1) with 3 hits per step. A streak sets your opponent back. 1 vs 1 or 2 vs 2.
+• Arrow Poker: every end is a hand. Three of a kind, straight, pair or high card take life from the others.
+• The Hunter: exact sum. Hit each round's number with your 3 arrows without going over.
+• Killer: everyone has a secret ring. Hit the others' rings and avoid your own.
+
+MADE FOR THE SHOOTING LINE
+• Mark each arrow by tapping the target, with a magnifier for precision, or with the miss button.
+• Full face, 40 cm triple spot or 80 cm reduced face: every mode adapts to the printed rings.
+• Ties settled like in competition: a shoot-off arrow, highest score wins and, if equal, the one closest to the centre.
+• Rules for every mode inside the app, with an estimated length for your level.
+
+PRACTICE THAT COUNTS
+• Every game is saved to your ArcheryTrack history as a game session, with all your arrows and where they landed.
+• It adds to your arrow count without changing your competition averages.
+• At the end you get a summary of every round.
+
+You need a (free) ArcheryTrack account. Sign in with your email.
+</en-US>
+
+<ca> Català
+[nombre] (28/30)
+Archery Games: reptes de tir
+[subtitulo] (21/30)
+Reptes de tir amb arc
+[promocional] (142/170)
+Cricket, Pòquer, Batalla Naval i més amb les teves fletxes de debò. Repta amb un QR: cada arquer apunta al seu mòbil i tothom veu el marcador.
+[claves] (92/100)
+tir amb arc,arc,arquer,diana,jocs,repte,fletxes,recorbat,compost,ArcheryTrack,cricket,pòquer
+[descripcion] (1797/4000)
+Converteix qualsevol entrenament de tir amb arc en un repte. Cada arquer tira a la seva diana de debò i apunta les fletxes al seu propi mòbil: l'app calcula el marcador per a tothom alhora.
+
+REPTA AMB UN QR
+• Tria el mode i la diana, i ensenya el QR a la pantalla.
+• Els altres l'escanegen amb Archery Games (o escriuen el codi de 6 lletres) i comença la partida.
+• De 2 a 4 arquers, cadascú amb el seu mòbil. Ningú no ha d'apuntar pels altres.
+
+SIS MODES DE JOC
+• Cricket de Diana: obre i tanca els anells del 10 al 5 i puntua on el rival encara no ha tancat.
+• Batalla Naval: enfonsa els 3 vaixells amagats als anells del rival. Aigua, tocat o enfonsat.
+• Escala Intel·ligent: baixa del 10 al 5 (o a l'1) amb 3 impactes per graó. La ratxa resta al rival. 1 contra 1 o 2 contra 2.
+• Pòquer de Fletxes: cada tanda és una mà. Trio, escala, parella o carta alta treuen vida als altres.
+• El Caçador: suma exacta. Encerta el número de cada ronda amb les 3 fletxes sense passar-te.
+• Assassí: cadascú té un anell secret. Encerta el dels altres i evita el teu.
+
+PENSAT PER A LA LÍNIA DE TIR
+• Marca cada fletxa tocant la diana, amb lupa per afinar, o amb el botó de fallada.
+• Diana completa, triple de 40 cm o reduïda de 80 cm: cada mode s'adapta als anells impresos.
+• Empats resolts com en competició: fletxa de desempat, guanya la de més valor i, si valen igual, la més propera al centre.
+• Regles de cada mode dins l'app i durada estimada segons el nivell.
+
+UN ENTRENAMENT QUE COMPTA
+• Cada partida es desa al teu historial d'ArcheryTrack com a entrenament de joc, amb totes les fletxes i la seva posició.
+• Suma al teu volum de fletxes sense tocar les mitjanes de competició.
+• En acabar veuràs el resum de totes les rondes.
+
+Necessites un compte d'ArcheryTrack (gratuït). Entra amb el teu email.
+</ca>
+
+<fr-FR> Français
+[nombre] (29/30)
+Archery Games : défis à l'arc
+[subtitulo] (20/30)
+Défis de tir à l'arc
+[promocional] (150/170)
+Cricket, Poker, Bataille navale et plus avec tes vraies flèches. Défie avec un QR : chaque archer note sur son téléphone, tout le monde voit le score.
+[claves] (91/100)
+tir à l'arc,arc,archer,cible,jeux,défi,flèches,classique,poulies,ArcheryTrack,cricket,poker
+[descripcion] (1959/4000)
+Transforme n'importe quel entraînement de tir à l'arc en défi. Chaque archer tire sur sa vraie cible et note ses flèches sur son propre téléphone : l'appli calcule le score pour tout le monde en même temps.
+
+DÉFIE AVEC UN QR CODE
+• Choisis le mode et la cible, et montre le QR code sur ton écran.
+• Les autres le scannent avec Archery Games (ou tapent le code de 6 lettres) et la partie commence.
+• De 2 à 4 archers, chacun avec son téléphone. Personne n'a à noter pour les autres.
+
+SIX MODES DE JEU
+• Cricket sur cible : ouvre et ferme les zones du 10 au 5 et marque là où ton adversaire n'a pas encore fermé.
+• Bataille navale : coule les 3 navires cachés dans les zones de l'adversaire. À l'eau, touché ou coulé.
+• Échelle maligne : descends du 10 au 5 (ou au 1) avec 3 impacts par marche. La série fait reculer l'adversaire. 1 contre 1 ou 2 contre 2.
+• Poker de flèches : chaque volée est une main. Brelan, suite, paire ou carte haute font perdre des vies aux autres.
+• Le Chasseur : somme exacte. Atteins le nombre de chaque manche avec tes 3 flèches sans le dépasser.
+• Tueur : chacun a une zone secrète. Touche celle des autres et évite la tienne.
+
+CONÇU POUR LE PAS DE TIR
+• Note chaque flèche en touchant la cible, avec une loupe pour être précis, ou avec le bouton manqué.
+• Blason complet, trispot de 40 cm ou blason réduit de 80 cm : chaque mode s'adapte aux zones imprimées.
+• Égalités départagées comme en compétition : une flèche de barrage, la plus haute gagne et, à valeur égale, la plus proche du centre.
+• Règles de chaque mode dans l'appli et durée estimée selon le niveau.
+
+UN ENTRAÎNEMENT QUI COMPTE
+• Chaque partie est enregistrée dans ton historique ArcheryTrack comme séance de jeu, avec toutes tes flèches et leur position.
+• Elle s'ajoute à ton volume de flèches sans toucher à tes moyennes de compétition.
+• À la fin, tu vois le résumé de toutes les manches.
+
+Il faut un compte ArcheryTrack (gratuit). Connecte-toi avec ton e-mail.
+</fr-FR>
+
+<it-IT> Italiano
+[nombre] (27/30)
+Archery Games: sfide d'arco
+[subtitulo] (24/30)
+Sfide di tiro con l'arco
+[promocional] (146/170)
+Cricket, Poker, Battaglia navale e altro con le tue frecce vere. Sfida con un QR: ogni arciere segna sul suo telefono e tutti vedono il punteggio.
+[claves] (95/100)
+tiro con l'arco,arco,arciere,bersaglio,giochi,sfida,frecce,olimpico,compound,ArcheryTrack,poker
+[descripcion] (1896/4000)
+Trasforma qualsiasi allenamento di tiro con l'arco in una sfida. Ogni arciere tira sul proprio bersaglio vero e segna le frecce sul proprio telefono: l'app calcola il punteggio per tutti nello stesso momento.
+
+SFIDA CON UN QR
+• Scegli la modalità e il bersaglio, e mostra il QR sullo schermo.
+• Gli altri lo scansionano con Archery Games (o scrivono il codice di 6 lettere) e la partita inizia.
+• Da 2 a 4 arcieri, ognuno con il suo telefono. Nessuno deve segnare per gli altri.
+
+SEI MODALITÀ DI GIOCO
+• Cricket sul bersaglio: apri e chiudi gli anelli dal 10 al 5 e fai punti dove l'avversario non ha ancora chiuso.
+• Battaglia navale: affonda le 3 navi nascoste negli anelli dell'avversario. Acqua, colpito o affondato.
+• Scala intelligente: scendi dal 10 al 5 (o all'1) con 3 colpi per gradino. La serie fa arretrare l'avversario. 1 contro 1 o 2 contro 2.
+• Poker di frecce: ogni volée è una mano. Tris, scala, coppia o carta alta tolgono vita agli altri.
+• Il Cacciatore: somma esatta. Centra il numero di ogni round con le tue 3 frecce senza superarlo.
+• Assassino: ognuno ha un anello segreto. Colpisci quelli degli altri ed evita il tuo.
+
+PENSATO PER LA LINEA DI TIRO
+• Segna ogni freccia toccando il bersaglio, con la lente per essere preciso, o con il tasto mancato.
+• Bersaglio completo, triplo da 40 cm o ridotto da 80 cm: ogni modalità si adatta agli anelli stampati.
+• Pareggi risolti come in gara: una freccia di spareggio, vince la più alta e, a parità, la più vicina al centro.
+• Regole di ogni modalità nell'app e durata stimata in base al livello.
+
+UN ALLENAMENTO CHE CONTA
+• Ogni partita viene salvata nel tuo storico ArcheryTrack come sessione di gioco, con tutte le frecce e la loro posizione.
+• Si somma al tuo volume di frecce senza toccare le medie di gara.
+• Alla fine vedi il riepilogo di tutti i round.
+
+Serve un account ArcheryTrack (gratuito). Accedi con la tua email.
+</it-IT>
+
+<de-DE> Deutsch
+[nombre] (27/30)
+Archery Games: Bogen-Duelle
+[subtitulo] (23/30)
+Bogen-Duelle und Spiele
+[promocional] (146/170)
+Cricket, Poker, Schiffe versenken und mehr mit echten Pfeilen. Fordere per QR heraus: Jeder trägt auf seinem Handy ein, alle sehen den Spielstand.
+[claves] (95/100)
+Bogenschießen,Bogen,Schütze,Zielscheibe,Spiele,Duell,Pfeile,Recurve,Compound,ArcheryTrack,Poker
+[descripcion] (1969/4000)
+Mach aus jedem Bogentraining eine Herausforderung. Alle schießen auf ihre echte Scheibe und tragen ihre Pfeile auf dem eigenen Handy ein: Die App berechnet den Spielstand für alle gleichzeitig.
+
+HERAUSFORDERN PER QR-CODE
+• Wähle Spiel und Auflage und zeig den QR-Code auf deinem Bildschirm.
+• Die anderen scannen ihn mit Archery Games (oder tippen den 6-stelligen Code) und das Spiel beginnt.
+• 2 bis 4 Schützen, jeder mit seinem Handy. Niemand muss für andere schreiben.
+
+SECHS SPIELMODI
+• Scheiben-Cricket: Öffne und schließe die Ringe 10 bis 5 und punkte dort, wo dein Gegner noch nicht geschlossen hat.
+• Schiffe versenken: Versenke die 3 Schiffe, die in den Ringen des Gegners versteckt sind. Wasser, Treffer oder versenkt.
+• Schlaue Leiter: Arbeite dich von 10 bis 5 (oder bis 1) hinunter, mit 3 Treffern pro Stufe. Eine Serie wirft den Gegner zurück. 1 gegen 1 oder 2 gegen 2.
+• Pfeil-Poker: Jede Passe ist eine Hand. Drilling, Straße, Paar oder hohe Karte kosten die anderen Leben.
+• Der Jäger: Exakte Summe. Triff die Zahl jeder Runde mit deinen 3 Pfeilen, ohne darüber zu kommen.
+• Killer: Jeder hat einen geheimen Ring. Triff die Ringe der anderen und meide deinen eigenen.
+
+GEMACHT FÜR DIE SCHIESSLINIE
+• Trag jeden Pfeil ein, indem du auf die Scheibe tippst, mit Lupe für Genauigkeit, oder mit der Fehlschuss-Taste.
+• Volle Auflage, 40-cm-Dreierspot oder 80-cm-Spotauflage: Jeder Modus passt sich an die gedruckten Ringe an.
+• Gleichstände wie im Wettkampf: ein Stechpfeil, der höhere gewinnt und bei gleichem Wert der näher an der Mitte.
+• Regeln jedes Modus in der App und geschätzte Dauer je nach Niveau.
+
+TRAINING, DAS ZÄHLT
+• Jedes Spiel wird in deinem ArcheryTrack-Verlauf als Spieltraining gespeichert, mit allen Pfeilen und ihrer Position.
+• Es zählt zu deiner Pfeilmenge, ohne deine Wettkampfschnitte zu verändern.
+• Am Ende siehst du eine Übersicht aller Runden.
+
+Du brauchst ein (kostenloses) ArcheryTrack-Konto. Melde dich mit deiner E-Mail an.
+</de-DE>
+
+<ko-KR> 한국어
+[nombre] (20/30)
+Archery Games: 양궁 대결
+[subtitulo] (8/30)
+양궁 대결 게임
+[promocional] (69/170)
+진짜 화살로 즐기는 크리켓, 포커, 해전 게임. QR로 도전하세요. 각자 자기 휴대폰에 기록하고 모두가 점수판을 함께 봐요.
+[claves] (48/100)
+양궁,활,궁수,과녁,게임,대결,화살,리커브,컴파운드,ArcheryTrack,크리켓,포커
+[descripcion] (922/4000)
+어떤 양궁 연습이든 대결로 바꿔 보세요. 궁수마다 자기 진짜 과녁에 쏘고 자기 휴대폰에 화살을 기록하면, 앱이 모두의 점수를 한꺼번에 계산해요.
+
+QR 코드로 도전
+• 게임과 과녁을 고르고 화면의 QR 코드를 보여 주세요.
+• 다른 사람들이 Archery Games로 스캔하거나 6자리 코드를 입력하면 게임이 시작돼요.
+• 2~4명, 각자 자기 휴대폰으로. 다른 사람 점수를 대신 적을 필요가 없어요.
+
+여섯 가지 게임
+• 과녁 크리켓: 10점부터 5점까지 링을 열고 닫으며, 상대가 아직 닫지 않은 링에서 점수를 얻어요.
+• 배틀십: 상대 링에 숨은 배 3척을 침몰시키세요. 빗나감, 명중, 격침.
+• 스마트 사다리: 계단마다 3번 맞히며 10점에서 5점(또는 1점)까지 내려가요. 연속 명중은 상대를 뒤로 보내요. 1대1 또는 2대2.
+• 화살 포커: 엔드마다 한 패. 트리플, 스트레이트, 페어, 하이카드로 상대의 생명을 깎아요.
+• 사냥꾼: 정확한 합. 화살 3발로 라운드마다 정해진 숫자를 넘지 않게 맞히세요.
+• 킬러: 모두 비밀 링이 있어요. 다른 사람의 링은 맞히고 내 링은 피하세요.
+
+사대를 위해 만들었어요
+• 과녁을 눌러 화살을 표시하세요. 돋보기로 정확하게, 또는 빗나감 버튼으로.
+• 풀 과녁, 40cm 트리플, 80cm 축소 과녁: 모든 게임이 인쇄된 링에 맞춰져요.
+• 동점은 대회처럼 슛오프 화살 한 발로. 점수가 높은 쪽이, 같으면 중심에 더 가까운 쪽이 이겨요.
+• 앱 안에서 게임마다 규칙과 실력별 예상 시간을 볼 수 있어요.
+
+기록에 남는 연습
+• 모든 게임이 ArcheryTrack 기록에 게임 세션으로 저장돼요. 화살마다 점수와 위치까지.
+• 대회 평균에는 영향 없이 화살 수에 더해져요.
+• 끝나면 모든 라운드 요약을 볼 수 있어요.
+
+ArcheryTrack 계정(무료)이 필요해요. 이메일로 로그인하세요.
+</ko-KR>

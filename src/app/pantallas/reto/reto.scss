@@ -72,3 +72,20 @@
     color: var(--acento);
   }
 }
+
+.alicia {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-color: #c06bd6;
+  .cara {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  strong {
+    color: #e3a2f2;
+  }
+  p {
+    margin: 4px 0 0;
+  }
+}

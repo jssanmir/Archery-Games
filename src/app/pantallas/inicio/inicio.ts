@@ -21,6 +21,7 @@ import { RetoEnCurso } from '../../reto/reto.service';
       <a class="boton principal grande" routerLink="/unirse">Unirme a un reto</a>
     </section>
     <h2>Retar con un modo</h2>
+    <p class="secundario pequeno">Elige un modo para retar a otros arqueros o para jugar contra Alicia, la rival virtual.</p>
     <ul class="modos">
       @for (j of juegos; track j.juego) {
         <li>

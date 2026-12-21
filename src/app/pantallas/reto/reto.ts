@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { type Juego, type Valor, JUEGOS, anillosImpresos, esValor } from '../../../motores';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
@@ -13,6 +13,7 @@ import { consigna, describirEvento } from '../../reto/marcador';
 import type { FlechaReto } from '../../reto/partida-reto';
 import { clienteId } from '../../reto/registro';
 import { RetoEnCurso } from '../../reto/reto.service';
+import { fraseAlicia } from '../../alicia/alicia';
 
 function suma(t: readonly { valor: string }[]): number {
   return t.reduce((s, f) => s + (f.valor === 'X' ? 10 : f.valor === 'M' ? 0 : Number(f.valor)), 0);
@@ -31,6 +32,7 @@ export class RetoPantalla {
   readonly codigo = input.required<string>();
   protected readonly retos = inject(RetoEnCurso);
   private readonly sincronizacion = inject(Sincronizacion);
+  private readonly router = inject(Router);
 
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
@@ -88,6 +90,14 @@ export class RetoPantalla {
     const eventos = ultimo.eventos.map((e) => describirEvento(e, n)).filter((x): x is string => !!x);
     return [...tandas, ...eventos];
   });
+  /** Lo que dice Alicia en un duelo contra ella, según cómo va la partida. */
+  protected readonly fraseAlicia = computed(() => {
+    const p = this.partida();
+    const nivel = this.retos.alicia();
+    const c = this.retos.config();
+    return p && nivel && c ? fraseAlicia(p, nivel, c.semilla) : null;
+  });
+
   protected readonly ganador = computed(() => {
     const p = this.partida();
     if (!p || p.estado.fase !== 'TERMINADA' || p.estado.ganador === null) return null;
@@ -177,6 +187,12 @@ export class RetoPantalla {
 
   protected deshacer(): void {
     this.flechas.update((l) => l.slice(0, -1));
+  }
+
+  /** Deja el duelo contra Alicia a medias: no se guarda ni cuenta para la revancha. */
+  protected async abandonar(): Promise<void> {
+    await this.retos.cancelar();
+    await this.router.navigate(['/']);
   }
 
   protected async enviar(): Promise<void> {
