@@ -39,7 +39,8 @@ Aquí está lo que se pega en la ficha.
 
 ```sh
 node scripts/tienda/capturas.mjs              # capturas de la app (ArcheryTrack local, ver cabecera del script)
-python3 scripts/tienda/arte.py                # icono 512, gráfico destacado y capturas con titular (Play y App Store)
+node scripts/tienda/arte.mjs                  # icono (Android, iOS, 512), arranque, favicon y gráfico destacado, en SVG (scripts/tienda/dibujos.mjs)
+python3 scripts/tienda/arte.py                # capturas con titular (Play y App Store)
 python3 scripts/tienda/comprobar_ficha.py     # límites de caracteres de ficha.txt
 ```
 

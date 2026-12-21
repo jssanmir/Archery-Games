@@ -10,7 +10,7 @@ https://claude.ai/artifact/3k5WtXkJfVTrsw9DgudAAN
 | Paquete Android y bundle ID iOS | `com.archerytrack.games` (no se puede cambiar una vez publicada la app) |
 | Proyecto Android | `android/` (Capacitor 8) |
 | Proyecto iOS | `ios/App` (Capacitor 8 con Swift Package Manager) |
-| Icono y pantalla de arranque | `python3 scripts/iconos.py` (necesita Pillow) |
+| Icono y pantalla de arranque | `node scripts/tienda/arte.mjs` (dibujos SVG en `scripts/tienda/dibujos.mjs`) |
 | APK y AAB | Actions → **APK Android** → Run workflow; ficheros en Releases → `android-ultima` |
 | TestFlight y App Store | Actions → **App iOS** → Run workflow (destinos compilar, testflight, app-store) |
 | Novedades de cada versión | `docs/google-play/novedades-vNNN.txt` (NNN = versionCode), un bloque por idioma |

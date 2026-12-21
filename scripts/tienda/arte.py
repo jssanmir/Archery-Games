@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""Arte de las tiendas a partir del icono (scripts/iconos.py) y de las capturas de la app
-(docs/tienda/capturas-app, sacadas con scripts/tienda/capturas.mjs):
+"""Capturas con titular a partir de las de la app (docs/tienda/capturas-app, sacadas con
+scripts/tienda/capturas.mjs). El icono y el gráfico destacado salen de scripts/tienda/arte.mjs.
 
-- docs/google-play/ficha/icono-512.png y grafico-destacado-1024x500.png
 - docs/google-play/ficha/capturas-<idioma>/ (1080 x 1920) y docs/app-store/capturas-<idioma>/ (1320 x 2868),
   con un titular arriba (textos en scripts/tienda/textos-capturas.json)
 
     python3 scripts/tienda/arte.py          (necesita Pillow)
 """
 import json
-import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / 'scripts'))
-from iconos import ACENTO, FONDO, diana  # noqa: E402
+FONDO = (16, 20, 16)
+ACENTO = (124, 255, 79)
 
 CAPTURAS = RAIZ / 'docs/tienda/capturas-app'
 PLAY = RAIZ / 'docs/google-play/ficha'
@@ -48,26 +46,6 @@ def centrado(d, y, lineas, f, ancho_img, color, interlinea):
         d.text(((ancho_img - d.textlength(linea, font=f)) / 2, y), linea, font=f, fill=color)
         y += interlinea
     return y
-
-
-def icono_512() -> None:
-    img = diana(512, 0.4).convert('RGB')
-    img.save(PLAY / 'icono-512.png')
-
-
-def grafico_destacado() -> None:
-    ancho, alto = 1024, 500
-    img = Image.new('RGB', (ancho, alto), FONDO)
-    d = ImageDraw.Draw(img)
-    dib = diana(420, 0.48).convert('RGB')
-    img.paste(dib, (ancho - 430, 40))
-    d.text((60, 120), 'Archery Games', font=fuente(NEGRITA, 60), fill=ACENTO)
-    f = fuente(NORMAL, 34)
-    y = 230
-    for linea in ['Retos de tiro con arco', 'con tus flechas de verdad', 'Cricket · Poker · Batalla Naval…']:
-        d.text((62, y), linea, font=f, fill=TEXTO if y < 300 else GRIS)
-        y += 50
-    img.save(PLAY / 'grafico-destacado-1024x500.png')
 
 
 def marco(captura: Image.Image, titular: str, ancho: int, alto: int) -> Image.Image:
@@ -106,7 +84,4 @@ def capturas() -> None:
 
 
 if __name__ == '__main__':
-    PLAY.mkdir(parents=True, exist_ok=True)
-    icono_512()
-    grafico_destacado()
     capturas()
