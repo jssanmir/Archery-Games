@@ -32,3 +32,8 @@ Diferencias con Zombie Horde:
   sesión con Apple».
 - El aviso de versión nueva en iPhone necesita el Apple ID de la app en `appStoreId`
   (`src/environments/environment*.ts`). Hoy está vacío.
+
+## Material de las fichas
+
+- Google Play: [`docs/google-play/README.md`](google-play/README.md) (textos en 7 idiomas, icono 512, gráfico destacado, capturas y respuestas de los formularios).
+- App Store: [`docs/app-store/README.md`](app-store/README.md) (textos, capturas de 6,9", privacidad y notas para la revisión).
