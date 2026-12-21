@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type Juego, JUEGOS } from '../../../motores';
 import { duracionResumen } from '../../reglas/reglas';
+import { environment } from '../../../environments/environment';
 import { RetoEnCurso } from '../../reto/reto.service';
 
 @Component({
@@ -34,6 +35,9 @@ import { RetoEnCurso } from '../../reto/reto.service';
         </li>
       }
     </ul>
+    <p class="pequeno secundario centrado">
+      <a [href]="eliminarCuenta" target="_blank" rel="noopener">Eliminar cuenta de ArcheryTrack</a>
+    </p>
   `,
   styles: `
     .modos {
@@ -59,6 +63,8 @@ import { RetoEnCurso } from '../../reto/reto.service';
 })
 export class Inicio {
   protected readonly juegos = JUEGOS;
+  /** Apple y Google piden poder iniciar el borrado de la cuenta desde la app. */
+  protected readonly eliminarCuenta = `${environment.webArcheryTrack}/eliminar-cuenta`;
   protected readonly pendiente = inject(RetoEnCurso).ultimoCodigo();
 
   protected duracion(j: Juego): string {

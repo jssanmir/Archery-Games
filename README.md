@@ -159,7 +159,10 @@ npm test             # motores, reto y cliente de ArcheryTrack
 npm run typecheck
 npm run build
 npm run simular      # duración de las partidas con arqueros simulados
+npm run build:android && npx cap open android   # o compilar en GitHub Actions
 ```
+
+Para publicar en Google Play y App Store, mira [docs/publicar.md](docs/publicar.md).
 
 ### Cómo está hecho
 

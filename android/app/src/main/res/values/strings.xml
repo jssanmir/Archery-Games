@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Archery Games</string>
+    <string name="title_activity_main">Archery Games</string>
+    <string name="package_name">com.archerytrack.games</string>
+    <string name="custom_url_scheme">com.archerytrack.games</string>
+</resources>

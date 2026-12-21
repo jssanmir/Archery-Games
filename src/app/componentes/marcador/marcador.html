@@ -1,0 +1,86 @@
+@let e = estado();
+@switch (e.juego) {
+  @case ('CRICKET') {
+    <table class="cricket">
+      <thead>
+        <tr>
+          <th scope="col">{{ nombre(0) }}</th>
+          <th scope="col" class="anillo"></th>
+          <th scope="col">{{ nombre(1) }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of e.anillos; track a) {
+          <tr [class.cerrado]="cerrado(a)">
+            <td class="marca" [class.abierto]="marcas(0, a) === 3">{{ simbolo(marcas(0, a)) }}</td>
+            <th scope="row" class="anillo">{{ a }}</th>
+            <td class="marca" [class.abierto]="marcas(1, a) === 3">{{ simbolo(marcas(1, a)) }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td class="puntos" [class.yo]="yo() === 0">{{ e.puntos[0] }}</td>
+          <th scope="row" class="anillo pequeno">puntos</th>
+          <td class="puntos" [class.yo]="yo() === 1">{{ e.puntos[1] }}</td>
+        </tr>
+      </tfoot>
+    </table>
+    @if (e.limiteRondas) {
+      <p class="pequeno secundario centrado">Ronda {{ e.ronda > e.limiteRondas ? e.limiteRondas : e.ronda }} de {{ e.limiteRondas }}</p>
+    }
+  }
+  @case ('POKER') {
+    <ul class="vidas">
+      @for (j of jugadores(); track j) {
+        <li [class.yo]="yo() === j" [class.eliminado]="e.vida[j]! <= 0">
+          <span class="nombre">{{ nombre(j) }}</span>
+          <span class="barra" role="meter" [attr.aria-valuenow]="e.vida[j]" aria-valuemin="0" [attr.aria-valuemax]="vidaInicial">
+            <span class="relleno" [style.width.%]="porcentaje(e.vida[j]!, vidaInicial)"></span>
+          </span>
+          <span class="valor">{{ e.vida[j]! > 0 ? e.vida[j] : 0 }}</span>
+        </li>
+      }
+    </ul>
+  }
+  @case ('CAZADOR') {
+    @if (e.fase !== 'TERMINADA') {
+      <div class="objetivo">
+        <span class="pequeno secundario">Objetivo de la ronda</span>
+        <strong>{{ e.objetivo }}</strong>
+      </div>
+    }
+    <ul class="vidas">
+      @for (j of jugadores(); track j) {
+        <li [class.yo]="yo() === j" [class.eliminado]="e.porVidas && e.marcador[j]! <= 0">
+          <span class="nombre">{{ nombre(j) }}</span>
+          @if (e.porVidas) {
+            <span class="corazones" [attr.aria-label]="e.marcador[j] + ' vidas'">{{ vidas(e.marcador[j]!) }}</span>
+          } @else {
+            <span class="barra" role="meter" [attr.aria-valuenow]="e.marcador[j]" aria-valuemin="0" [attr.aria-valuemax]="puntosParaGanar">
+              <span class="relleno puntos" [style.width.%]="porcentaje(e.marcador[j]!, puntosParaGanar)"></span>
+            </span>
+            <span class="valor">{{ e.marcador[j] }} / {{ puntosParaGanar }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+  @default {
+    <table class="filas">
+      <tbody>
+        @for (f of filas(); track f.jugador) {
+          <tr [class.yo]="f.jugador === yo()" [class.eliminado]="f.eliminado">
+            <th scope="row">{{ f.nombre }}</th>
+            <td>
+              <strong>{{ f.valor }}</strong>
+              @if (f.detalle) {
+                <div class="pequeno secundario">{{ f.detalle }}</div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
