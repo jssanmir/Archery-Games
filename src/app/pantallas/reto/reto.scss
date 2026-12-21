@@ -14,24 +14,6 @@
 .jugadores {
   padding-left: 20px;
 }
-.marcador table {
-  width: 100%;
-  border-collapse: collapse;
-  th {
-    text-align: left;
-    padding: 6px 8px 6px 0;
-    font-weight: 600;
-  }
-  td {
-    padding: 6px 0;
-  }
-  tr.yo th {
-    color: var(--acento);
-  }
-  tr.eliminado {
-    opacity: 0.45;
-  }
-}
 .secreto {
   margin: 8px 0 0;
 }
@@ -64,4 +46,29 @@
 }
 .reglas[open] summary {
   margin-bottom: 10px;
+}
+
+.centrado-botones {
+  justify-content: center;
+}
+.tabla-resumen {
+  overflow-x: auto;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    padding: 4px 6px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--borde);
+  }
+  thead th {
+    color: var(--texto-2);
+  }
+  tr.desempate {
+    color: var(--acento);
+  }
 }

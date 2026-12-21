@@ -50,22 +50,8 @@
     }
     @default {
       @if (partida(); as p) {
-        <section class="tarjeta marcador">
-          <table>
-            <tbody>
-              @for (f of filas(); track f.jugador) {
-                <tr [class.yo]="f.jugador === retos.yo()" [class.eliminado]="f.eliminado">
-                  <th scope="row">{{ f.nombre }}</th>
-                  <td>
-                    <strong>{{ f.valor }}</strong>
-                    @if (f.detalle) {
-                      <div class="pequeno secundario">{{ f.detalle }}</div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+        <section class="tarjeta">
+          <app-marcador [estado]="p.estado" [nombres]="retos.nombres()" [yo]="retos.yo()" />
           @if (miSecreto(); as s) {
             <p class="pequeno secreto">🔒 {{ s }}</p>
           }
@@ -77,7 +63,44 @@
             @if (guardada(); as gu) {
               <p class="secundario pequeno">{{ gu }}</p>
             }
-            <a routerLink="/" class="boton principal">Volver al inicio</a>
+            <div class="botones centrado-botones">
+              @if (enlaceTirada(); as url) {
+                <a class="boton" [href]="url" target="_blank" rel="noopener">Ver en ArcheryTrack</a>
+              }
+              <a routerLink="/" class="boton principal">Volver al inicio</a>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h2>Resumen de la partida</h2>
+            <p class="secundario pequeno">{{ p.pasos.length }} {{ p.pasos.length === 1 ? 'ronda' : 'rondas' }}{{ desempates() ? ' (' + desempates() + ' de desempate)' : '' }}</p>
+            <div class="tabla-resumen">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    @if (r.juego === 'CAZADOR') {
+                      <th scope="col">Objetivo</th>
+                    }
+                    @for (n of retos.nombres(); track $index) {
+                      <th scope="col">{{ n }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of resumen(); track fila.numero) {
+                    <tr [class.desempate]="fila.desempate">
+                      <th scope="row">{{ fila.desempate ? 'D' : fila.ronda }}</th>
+                      @if (r.juego === 'CAZADOR') {
+                        <td>{{ fila.objetivo ?? '' }}</td>
+                      }
+                      @for (c of fila.celdas; track $index) {
+                        <td>{{ c }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </section>
         } @else if (retos.meToca()) {
           <section class="tarjeta">
@@ -112,7 +135,7 @@
           <app-reglas-juego [juego]="r.juego" />
         </details>
 
-        @if (ultimaRonda().length) {
+        @if (!ganador() && ultimaRonda().length) {
           <section class="tarjeta">
             <h2>Última ronda</h2>
             <ul class="ronda pequeno">

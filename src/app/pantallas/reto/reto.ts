@@ -4,19 +4,25 @@ import QRCode from 'qrcode';
 import { type Juego, type Valor, JUEGOS, anillosImpresos, esValor } from '../../../motores';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
 import { Diana, type Impacto } from '../../componentes/diana/diana';
+import { Marcador } from '../../componentes/marcador/marcador';
+import { environment } from '../../../environments/environment';
 import type { Posicion } from '../../componentes/diana/geometria';
 import { ReglasJuego } from '../../reglas/reglas-juego';
 import { duracionResumen } from '../../reglas/reglas';
-import { consigna, describirEvento, filasMarcador } from '../../reto/marcador';
+import { consigna, describirEvento } from '../../reto/marcador';
 import type { FlechaReto } from '../../reto/partida-reto';
 import { clienteId } from '../../reto/registro';
 import { RetoEnCurso } from '../../reto/reto.service';
+
+function suma(t: readonly { valor: string }[]): number {
+  return t.reduce((s, f) => s + (f.valor === 'X' ? 10 : f.valor === 'M' ? 0 : Number(f.valor)), 0);
+}
 
 const DISPARO = { AGUA: '💧 agua', TOCADO: '💥 tocado', HUNDIDO: '🔥 hundido' } as const;
 
 @Component({
   selector: 'app-reto',
-  imports: [RouterLink, Diana, ReglasJuego],
+  imports: [RouterLink, Diana, ReglasJuego, Marcador],
   templateUrl: './reto.html',
   styleUrl: './reto.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,10 +51,6 @@ export class RetoPantalla {
   protected readonly faltan = computed(() => {
     const r = this.reto();
     return r ? Math.max(0, r.minJugadores - r.jugadores.length) : 0;
-  });
-  protected readonly filas = computed(() => {
-    const p = this.partida();
-    return p ? filasMarcador(p.estado, this.retos.nombres()) : [];
   });
   protected readonly consigna = computed(() => {
     const p = this.partida();
@@ -108,6 +110,29 @@ export class RetoPantalla {
       return 'Tus barcos: ' + barcos.map((b) => `${b.anillo} (${b.tamano})`).join(', ');
     }
     return null;
+  });
+  /** Todas las rondas, para el resumen final: las flechas de cada uno y su suma. */
+  protected readonly resumen = computed(() => {
+    const p = this.partida();
+    if (!p) return [];
+    let ronda = 0;
+    return p.pasos.map((paso) => {
+      if (!paso.desempate) ronda++;
+      return {
+        numero: paso.numero,
+        ronda,
+        desempate: paso.desempate,
+        objetivo: paso.antes.juego === 'CAZADOR' && !paso.desempate ? paso.antes.objetivo : null,
+        celdas: paso.tandas.map((t) => (t ? t.map((f) => f.valor).join(' ') + (t.length > 1 ? ` (${suma(t)})` : '') : '–')),
+      };
+    });
+  });
+  protected readonly desempates = computed(() => this.partida()?.pasos.filter((p) => p.desempate).length ?? 0);
+  protected readonly enlaceTirada = computed(() => {
+    const r = this.reto();
+    if (!r?.miOrden) return null;
+    const id = this.sincronizacion.subidas()[clienteId(r.codigo, r.miOrden)];
+    return id ? `${environment.webArcheryTrack}/tirada/${id}` : null;
   });
   protected readonly guardada = computed(() => {
     const r = this.reto();

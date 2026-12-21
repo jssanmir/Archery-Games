@@ -1,0 +1,34 @@
+# Publicar Archery Games en Google Play y App Store
+
+Guía paso a paso (cuentas, secretos, fichas y revisión):
+https://claude.ai/artifact/3k5WtXkJfVTrsw9DgudAAN
+
+## Resumen técnico
+
+| Qué | Dónde |
+| --- | --- |
+| Paquete Android y bundle ID iOS | `com.archerytrack.games` (no se puede cambiar una vez publicada la app) |
+| Proyecto Android | `android/` (Capacitor 8) |
+| Proyecto iOS | `ios/App` (Capacitor 8 con Swift Package Manager) |
+| Icono y pantalla de arranque | `python3 scripts/iconos.py` (necesita Pillow) |
+| APK y AAB | Actions → **APK Android** → Run workflow; ficheros en Releases → `android-ultima` |
+| TestFlight y App Store | Actions → **App iOS** → Run workflow (destinos compilar, testflight, app-store) |
+| Novedades de cada versión | `docs/google-play/novedades-vNNN.txt` (NNN = versionCode), un bloque por idioma |
+
+Secretos del repo (Settings → Secrets and variables → Actions):
+
+- Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
+  (también valen con el prefijo `AG_`). Sin ellos el AAB sale sin firmar.
+- iOS: `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_BASE64`, los mismos
+  valores que en ArcheryTrack.
+
+Diferencias con Zombie Horde:
+
+- **Cámara.** El QR del reto se lee dentro de la web de la app (`getUserMedia` y `jsqr`), sin plugin nativo:
+  Android declara `CAMERA` y iOS `NSCameraUsageDescription`.
+- **Sin modo invitado.** Los retos van por ArcheryTrack, así que hace falta cuenta.
+- **Google por el navegador** vuelve a la app con el prefijo de `state` `ag.` (ya en ArcheryTrack).
+- **«Continuar con Google»** solo en Android, como en Zombie Horde. En iPhone Apple exigiría también «Iniciar
+  sesión con Apple».
+- El aviso de versión nueva en iPhone necesita el Apple ID de la app en `appStoreId`
+  (`src/environments/environment*.ts`). Hoy está vacío.

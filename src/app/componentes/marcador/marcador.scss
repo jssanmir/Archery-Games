@@ -1,0 +1,106 @@
+:host {
+  display: block;
+}
+.yo,
+.yo .nombre {
+  color: var(--acento);
+}
+.eliminado {
+  opacity: 0.45;
+}
+.cricket {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  th,
+  td {
+    padding: 4px;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  .anillo {
+    width: 3.5em;
+    color: var(--texto-2);
+    font-weight: 800;
+  }
+  .marca {
+    font-size: 1.3rem;
+    font-weight: 800;
+    &.abierto {
+      color: var(--acento);
+    }
+  }
+  tr.cerrado {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+  tfoot td {
+    font-size: 1.5rem;
+    font-weight: 800;
+    border-top: 1px solid var(--borde);
+  }
+}
+.vidas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  li {
+    display: grid;
+    grid-template-columns: minmax(5em, auto) 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .nombre {
+    font-weight: 600;
+  }
+  .valor {
+    font-weight: 800;
+    min-width: 2.5em;
+    text-align: right;
+  }
+}
+.barra {
+  display: block;
+  height: 12px;
+  background: var(--fondo-app);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.relleno {
+  display: block;
+  height: 100%;
+  background: var(--peligro);
+  transition: width 0.4s ease;
+  &.puntos {
+    background: var(--acento);
+  }
+}
+.corazones {
+  letter-spacing: 2px;
+}
+.objetivo {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 12px;
+  strong {
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--acento);
+  }
+}
+.filas {
+  width: 100%;
+  border-collapse: collapse;
+  th {
+    text-align: left;
+    padding: 6px 8px 6px 0;
+    font-weight: 600;
+  }
+  td {
+    padding: 6px 0;
+  }
+}
