@@ -5,7 +5,7 @@
 //      (contraseña secreto123), cada una con una tirada previa con arco y categoría.
 //   2. npx ng serve --port 4300 con un proxy de /api a http://localhost:8080
 //   3. node scripts/tienda/capturas.mjs          → docs/tienda/capturas-app/*.png
-//   4. python3 scripts/tienda/arte.py            → icono, gráfico destacado y capturas con titular
+//   4. python3 scripts/tienda/arte.py            → capturas con titular (icono y gráfico: arte.mjs)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
