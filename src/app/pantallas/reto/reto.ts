@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
-import { type Valor, JUEGOS, anillosImpresos, esValor } from '../../../motores';
+import { type Juego, type Valor, JUEGOS, anillosImpresos, esValor } from '../../../motores';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
 import { Diana, type Impacto } from '../../componentes/diana/diana';
 import type { Posicion } from '../../componentes/diana/geometria';
+import { ReglasJuego } from '../../reglas/reglas-juego';
+import { duracionResumen } from '../../reglas/reglas';
 import { consigna, describirEvento, filasMarcador } from '../../reto/marcador';
 import type { FlechaReto } from '../../reto/partida-reto';
 import { clienteId } from '../../reto/registro';
@@ -14,7 +16,7 @@ const DISPARO = { AGUA: '💧 agua', TOCADO: '💥 tocado', HUNDIDO: '🔥 hundi
 
 @Component({
   selector: 'app-reto',
-  imports: [RouterLink, Diana],
+  imports: [RouterLink, Diana, ReglasJuego],
   templateUrl: './reto.html',
   styleUrl: './reto.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +34,13 @@ export class RetoPantalla {
   protected readonly flechas = signal<FlechaReto[]>([]);
 
   protected readonly info = computed(() => JUEGOS.find((j) => j.juego === this.reto()?.juego) ?? null);
+  protected readonly duracion = computed(() => {
+    const r = this.reto();
+    const c = this.retos.config();
+    if (!r || !c) return '';
+    const jugadores = r.minJugadores === r.maxJugadores ? r.minJugadores : r.estado === 'ESPERANDO' ? undefined : r.jugadores.length;
+    return duracionResumen(r.juego as Juego, jugadores, c.modoEscalera);
+  });
   protected readonly soyCreador = computed(() => this.reto()?.miOrden === 1);
   protected readonly faltan = computed(() => {
     const r = this.reto();

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { JUEGOS } from '../../../motores';
+import { type Juego, JUEGOS } from '../../../motores';
+import { duracionResumen } from '../../reglas/reglas';
 import { RetoEnCurso } from '../../reto/reto.service';
 
 @Component({
@@ -22,11 +23,14 @@ import { RetoEnCurso } from '../../reto/reto.service';
     <ul class="modos">
       @for (j of juegos; track j.juego) {
         <li>
-          <a class="tarjeta modo" [routerLink]="['/nuevo', j.juego]">
-            <strong>{{ j.nombre }}</strong>
-            <span class="secundario pequeno">{{ j.descripcion }}</span>
-            <span class="pequeno jugadores">{{ jugadores(j.jugadores) }}</span>
-          </a>
+          <div class="tarjeta modo">
+            <a class="retar" [routerLink]="['/nuevo', j.juego]">
+              <strong>{{ j.nombre }}</strong>
+              <span class="secundario pequeno">{{ j.descripcion }}</span>
+              <span class="pequeno jugadores">{{ jugadores(j.jugadores) }} · {{ duracion(j.juego) }}</span>
+            </a>
+            <a class="pequeno" [routerLink]="['/reglas', j.juego]">Ver reglas</a>
+          </div>
         </li>
       }
     </ul>
@@ -38,6 +42,10 @@ import { RetoEnCurso } from '../../reto/reto.service';
       margin: 0;
     }
     .modo {
+      display: grid;
+      gap: 6px;
+    }
+    .retar {
       display: grid;
       gap: 4px;
       color: inherit;
@@ -52,6 +60,10 @@ import { RetoEnCurso } from '../../reto/reto.service';
 export class Inicio {
   protected readonly juegos = JUEGOS;
   protected readonly pendiente = inject(RetoEnCurso).ultimoCodigo();
+
+  protected duracion(j: Juego): string {
+    return duracionResumen(j);
+  }
 
   protected jugadores(n: readonly number[]): string {
     if (n.length === 1) return n[0] === 2 ? '1 contra 1' : `${n[0]} jugadores`;

@@ -189,11 +189,18 @@ anillo que le conviene y falla con un error gaussiano: σ = 2,4 anillos para pri
 | Batalla Naval 1 vs 1 | 8 / 13 / 24 | 7 / 10 / 14 | 6 / 9 / 14 | 6 / 8 / 10 |
 | Escalera rápida 1 vs 1 | 35 / 45 / 60 | 23 / 28 / 37 | 16 / 19 / 23 | 12 / 14 / 18 |
 | Escalera rápida 2 vs 2 | 37 / 44 / 54 | 24 / 28 / 36 | 17 / 19 / 23 | 13 / 14 / 17 |
+| Escalera larga 1 vs 1 | 59 / 71 / 87 | 39 / 46 / 60 | 28 / 33 / 42 | 21 / 24 / 27 |
+| Escalera larga 2 vs 2 | 61 / 69 / 83 | 40 / 45 / 54 | 28 / 32 / 37 | 21 / 24 / 27 |
 | Poker a 2 | 7 / 8 / 10 | 6 / 7 / 9 | 6 / 7 / 8 | 6 / 6 / 7 |
+| Poker a 3 | 13 / 15 / 20 | 11 / 13 / 17 | 9 / 12 / 14 | 9 / 11 / 15 |
 | Poker a 4 | 18 / 20 / 23 | 15 / 17 / 19 | 12 / 15 / 18 | 10 / 12 / 15 |
 | Cazador a 2 | 10 / 14 / 18 | 8 / 11 / 15 | 6 / 8 / 14 | 5 / 7 / 10 |
+| Cazador a 3 | 7 / 8 / 11 | 7 / 8 / 13 | 7 / 9 / 13 | 8 / 11 / 15 |
 | Cazador a 4 | 9 / 11 / 13 | 8 / 10 / 13 | 8 / 11 / 15 | 9 / 12 / 18 |
 | Asesino a 4 | 3 / 5 / 11 | 3 / 5 / 11 | 3 / 5 / 7 | 3 / 4 / 10 |
+
+La app enseña estas duraciones (mediana y percentil 90) en las reglas de cada modo
+(`src/app/reglas/reglas.ts`). Si cambian las reglas de un motor, vuelve a simular y actualízalas.
 
 Lo que se ve:
 

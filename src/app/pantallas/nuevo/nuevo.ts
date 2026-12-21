@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { type Juego, type TipoDiana, JUEGOS, anillosImpresos } from '../../../motores';
+import { duracionResumen } from '../../reglas/reglas';
 import type { ConfigReto } from '../../reto/partida-reto';
 import { RetoEnCurso } from '../../reto/reto.service';
 
@@ -26,6 +27,7 @@ const DIANAS: OpcionDiana[] = [
       <section class="tarjeta">
         <h1>{{ j.nombre }}</h1>
         <p class="secundario">{{ j.descripcion }}</p>
+        <p class="pequeno">⏱️ Duración estimada: {{ duracion() }}. <a [routerLink]="['/reglas', j.juego]">Ver reglas</a></p>
         <form class="formulario" (ngSubmit)="crear()">
           <label>
             Diana
@@ -42,14 +44,14 @@ const DIANAS: OpcionDiana[] = [
           @if (j.juego === 'ESCALERA') {
             <label>
               Jugadores
-              <select name="jugadores" [(ngModel)]="jugadoresEscalera">
+              <select name="jugadores" [ngModel]="jugadoresEscalera()" (ngModelChange)="jugadoresEscalera.set($event)">
                 <option [ngValue]="2">1 contra 1</option>
                 <option [ngValue]="4">2 contra 2</option>
               </select>
             </label>
             <label>
               Escalera
-              <select name="modo" [(ngModel)]="modoEscalera">
+              <select name="modo" [ngModel]="modoEscalera()" (ngModelChange)="modoEscalera.set($event)">
                 <option value="RAPIDO">Rápida: del 10 al 5</option>
                 <option value="LARGO">Larga: del 10 al 1</option>
               </select>
@@ -100,8 +102,12 @@ export class Nuevo {
   protected distancia = 18;
   protected limiteRondas = 20;
   protected dianaAmable = false;
-  protected modoEscalera: 'RAPIDO' | 'LARGO' = 'RAPIDO';
-  protected jugadoresEscalera = 2;
+  protected readonly modoEscalera = signal<'RAPIDO' | 'LARGO'>('RAPIDO');
+  protected readonly jugadoresEscalera = signal(2);
+  protected readonly duracion = computed(() => {
+    const j = this.juego() as Juego;
+    return j === 'ESCALERA' ? duracionResumen(j, this.jugadoresEscalera(), this.modoEscalera()) : duracionResumen(j);
+  });
   protected readonly creando = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -119,12 +125,12 @@ export class Nuevo {
       semilla: (Math.random() * 2 ** 32) >>> 0,
       ...(juego === 'CRICKET' && { limiteRondas: Math.max(0, Math.round(Number(this.limiteRondas)) || 0) }),
       ...(juego === 'BATALLA_NAVAL' && { dianaAmable: this.dianaAmable && !this.reducida() }),
-      ...(juego === 'ESCALERA' && { modoEscalera: this.modoEscalera }),
+      ...(juego === 'ESCALERA' && { modoEscalera: this.modoEscalera() }),
     };
     this.creando.set(true);
     this.error.set(null);
     try {
-      const codigo = await this.retos.crear(c, juego === 'ESCALERA' ? this.jugadoresEscalera : undefined);
+      const codigo = await this.retos.crear(c, juego === 'ESCALERA' ? this.jugadoresEscalera() : undefined);
       await this.router.navigate(['/reto', codigo]);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));

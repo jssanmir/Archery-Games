@@ -15,8 +15,13 @@
           <button type="button" class="principal grande" [disabled]="retos.enviando()" (click)="retos.unirse(r.codigo)">Unirme</button>
         }
       </section>
+      <details class="tarjeta reglas">
+        <summary>📖 Reglas de {{ info()?.nombre }}</summary>
+        <app-reglas-juego [juego]="r.juego" />
+      </details>
       <section class="tarjeta">
         <h2>Jugadores ({{ r.jugadores.length }} de {{ r.maxJugadores }})</h2>
+        <p class="pequeno">⏱️ Duración estimada: {{ duracion() }}.</p>
         <ul class="jugadores">
           @for (j of r.jugadores; track j.orden) {
             <li>{{ j.nombre }}{{ j.yo ? ' (tú)' : '' }}</li>
@@ -101,6 +106,11 @@
             }
           </section>
         }
+
+        <details class="tarjeta reglas">
+          <summary>📖 Reglas de {{ info()?.nombre }}</summary>
+          <app-reglas-juego [juego]="r.juego" />
+        </details>
 
         @if (ultimaRonda().length) {
           <section class="tarjeta">

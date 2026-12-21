@@ -57,3 +57,11 @@
   padding-left: 18px;
   margin: 0;
 }
+
+.reglas summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.reglas[open] summary {
+  margin-bottom: 10px;
+}
