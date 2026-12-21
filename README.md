@@ -93,3 +93,118 @@ Documento de diseño funcional para los modos de juego basados en el registro de
   3. **Ataque:** En cada ronda, los 4 introducen sus tandas de 3 flechas. Por cada flecha que impacte en el anillo asignado a otro jugador, la app **resta 1 vida** al propietario de ese número (sin revelar inicialmente a quién pertenece cada anillo).
   4. **Autodaño:** Si un jugador impacta en su propio anillo secreto, pierde 1 vida.
 * **Condición de victoria:** Gana el último arquero que mantenga al menos **1 vida**.
+
+---
+
+## Cómo se juega: cada arquero con su móvil
+
+* Cada jugador entra con su cuenta de **ArcheryTrack** y anota **sus propias flechas** en su móvil.
+* **Retar:** el retador elige modo y diana y la app enseña un **código QR** (y un código corto). Los demás lo leen con la cámara (o escriben el código) y se unen. La partida empieza cuando están todos.
+* **Tandas:** cada móvil envía su tanda a ArcheryTrack y recibe las de los demás. La ronda se resuelve cuando han tirado todos. Todos los móviles calculan el mismo resultado con el mismo motor y la misma semilla.
+* **Secretos:** en Batalla Naval y Asesino cada móvil solo ve los barcos o el anillo secreto de su jugador.
+* Al terminar, la partida se guarda en el historial de ArcheryTrack de cada jugador como entreno de tipo `JUEGO`: cuenta para el volumen de flechas, no para medias, récords ni medallas.
+
+---
+
+## Reglas aclaradas (decididas el 21-12-2026)
+
+Casos que las reglas de arriba no resolvían. Mandan sobre cualquier lectura anterior.
+
+### Generales
+* **X:** vale **10** en todos los modos (se guarda como X en ArcheryTrack, pero no desempata).
+* **Fallo (`M`):** vale **0**.
+* **Dianas reducidas** (triple de 40 cm: 6–10; reducida de 80 cm: 5–10): el modo **se adapta** a los anillos impresos (barcos, escalones y anillos secretos solo en ellos). Todos los modos se pueden jugar con cualquier diana.
+* **Empate** (dos jugadores ganan o caen en la misma ronda): **flecha de desempate**, una cada uno; gana la de más valor y, si valen lo mismo, la más cercana al centro. Si siguen empatados, otra flecha.
+
+### 1. Cricket de Diana
+* En la tanda que abre un anillo, **las flechas que sobran ya puntúan** (con 2 impactos en el `8`, `8-8-8` abre y suma 16 si el rival no lo tiene cerrado).
+* **Límite de 20 rondas** (ajustable al crear el reto). Al llegar, gana quien más puntos tenga; con empate, flecha de desempate.
+
+### 2. Batalla Naval
+* Los barcos se esconden **del 1 al 10** por defecto; al retar se puede elegir **«diana amable»** (solo del 5 al 10).
+* Cada jugador tiene **su propio sorteo, equilibrado**: la suma de los anillos de sus barcos es parecida en todos los tableros (diferencia máxima de 2).
+
+### 3. Escalera Inteligente
+* Las flechas que sobran al cerrar un escalón **cuentan para el siguiente** y además activan el bonus de racha.
+* Si el ataque llega a un rival con **0 impactos** en su escalón, **se pierde**: nunca se baja de escalón.
+* En **2 vs 2** los compañeros tiran a la vez; la app prueba los dos órdenes posibles (A luego B, o B luego A) y usa **el que más avanza al equipo**.
+
+### 4. Poker de Flechas
+* Un **fallo nunca forma jugada**: `M-M-9` es Carta Alta (9 de daño); `M-M-M` no hace daño.
+* La **X-10** cuenta como pareja de 10 y `10-9-8` es escalera. `1-2-3` también.
+* En 2 jugadores, los dos hacen daño a la vez; si los dos llegan a 0 PV en la misma ronda, flecha de desempate.
+* En 3 o 4 jugadores, un **empate en la mejor o en la peor mano** se rompe por la **suma de la tanda**; si sigue, atacan o reciben todos los empatados.
+
+### 5. El Cazador
+* **En 2 jugadores:** quien clava el número gana 3 puntos; el otro, **si no se pasa, gana 1 punto aunque el primero haya clavado**. Si los dos clavan, 3 cada uno. Si nadie clava, el más cercano sin pasarse gana 1 (si empatan, 1 cada uno).
+* **En 3 o 4 jugadores:** si alguien se pasa, pierden vida **solo los que se pasan**; si nadie se pasa, pierde vida el más lejano (todos los empatados).
+
+### 6. Asesino (Killer)
+* Los 4 anillos secretos son **distintos** entre el 5 y el 10 (sobran dos anillos libres).
+* Cuando un jugador pierde sus 3 vidas queda fuera y ya no tira; **su anillo se revela y queda libre** (ya no quita vidas).
+* Los impactos se aplican todos a la vez al final de la ronda.
+
+---
+
+## Desarrollo
+
+Angular 21 + Capacitor 8, la misma pila que Archery Atack (Zombie Horde). Hace falta una cuenta de
+ArcheryTrack: los retos van por su API (`/api/retos-juego`) y cada jugador guarda la partida en su historial
+como una tirada de tipo `JUEGO` con el id del modo.
+
+```bash
+npm install
+npm start            # http://localhost:4200, con /api por proxy.conf.json al backend de ArcheryTrack
+npm test             # motores, reto y cliente de ArcheryTrack
+npm run typecheck
+npm run build
+npm run simular      # duración de las partidas con arqueros simulados
+```
+
+### Cómo está hecho
+
+- `src/motores/`: un motor por modo, en TypeScript puro, sin Angular. Cada uno es una función que recibe el
+  estado (JSON) y las tandas de la ronda y devuelve el estado nuevo y lo que pasó. Con la misma semilla y las
+  mismas tandas dan siempre lo mismo, así que todos los móviles calculan el mismo marcador.
+- `src/app/reto/`: el reto entre móviles.
+  1. Quien reta elige el modo y la diana. ArcheryTrack le da un código de 6 letras, que la app enseña como QR.
+  2. Los demás lo escanean o lo escriben.
+  3. Cada uno apunta sus 3 flechas en su móvil y las manda (mensaje `TANDA`).
+  4. Cuando están todas, cada móvil resuelve la ronda con el motor.
+  5. En Batalla Naval y Asesino, cada móvil contesta antes con su secreto (mensaje `RESPUESTA`): sus barcos,
+     que sortea él mismo, o su anillo, que reparte ArcheryTrack. Así nadie ve el secreto de los demás.
+  6. Al acabar, cada uno sube solo sus tandas de 3 (las flechas de desempate no) a ArcheryTrack.
+- `src/app/archerytrack/`, `componentes/diana/` y `actualizacion/` vienen de Archery Atack: cuenta (email o
+  Google), cola de partidas pendientes de subir, diana para marcar las flechas y aviso de versión nueva.
+
+### Duración de las partidas (simulador)
+
+`npm run simular -- --partidas 500` simula partidas en diana completa de 122 cm. Cada arquero apunta al
+anillo que le conviene y falla con un error gaussiano: σ = 2,4 anillos para principiante, 1,6 para club,
+1,1 para avanzado y 0,75 para élite. Rondas de 3 flechas (mediana / percentil 90 / máximo):
+
+| Modo | Principiante | Club | Avanzado | Élite |
+|---|---|---|---|---|
+| Cricket 1 vs 1 | 15 / 20 / 20 | 11 / 15 / 20 | 10 / 12 / 15 | 9 / 10 / 12 |
+| Batalla Naval 1 vs 1 | 8 / 13 / 24 | 7 / 10 / 14 | 6 / 9 / 14 | 6 / 8 / 10 |
+| Escalera rápida 1 vs 1 | 35 / 45 / 60 | 23 / 28 / 37 | 16 / 19 / 23 | 12 / 14 / 18 |
+| Escalera rápida 2 vs 2 | 37 / 44 / 54 | 24 / 28 / 36 | 17 / 19 / 23 | 13 / 14 / 17 |
+| Escalera larga 1 vs 1 | 59 / 71 / 87 | 39 / 46 / 60 | 28 / 33 / 42 | 21 / 24 / 27 |
+| Escalera larga 2 vs 2 | 61 / 69 / 83 | 40 / 45 / 54 | 28 / 32 / 37 | 21 / 24 / 27 |
+| Poker a 2 | 7 / 8 / 10 | 6 / 7 / 9 | 6 / 7 / 8 | 6 / 6 / 7 |
+| Poker a 3 | 13 / 15 / 20 | 11 / 13 / 17 | 9 / 12 / 14 | 9 / 11 / 15 |
+| Poker a 4 | 18 / 20 / 23 | 15 / 17 / 19 | 12 / 15 / 18 | 10 / 12 / 15 |
+| Cazador a 2 | 10 / 14 / 18 | 8 / 11 / 15 | 6 / 8 / 14 | 5 / 7 / 10 |
+| Cazador a 3 | 7 / 8 / 11 | 7 / 8 / 13 | 7 / 9 / 13 | 8 / 11 / 15 |
+| Cazador a 4 | 9 / 11 / 13 | 8 / 10 / 13 | 8 / 11 / 15 | 9 / 12 / 18 |
+| Asesino a 4 | 3 / 5 / 11 | 3 / 5 / 11 | 3 / 5 / 7 | 3 / 4 / 10 |
+
+La app enseña estas duraciones (mediana y percentil 90) en las reglas de cada modo
+(`src/app/reglas/reglas.ts`). Si cambian las reglas de un motor, vuelve a simular y actualízalas.
+
+Lo que se ve:
+
+- La Escalera de principiantes es larga: unas 35 rondas, es decir, más de 100 flechas.
+- Asesino se acaba muy rápido, porque cada impacto en un anillo ajeno quita una vida y todos los anillos del
+  5 al 10 tienen dueño.
+- El límite de 20 rondas del Cricket solo se nota en principiantes.

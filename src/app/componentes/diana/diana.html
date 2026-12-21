@@ -1,0 +1,45 @@
+<svg
+  #svg
+  class="diana"
+  [class.triple]="triple()"
+  [class.interactiva]="interactiva()"
+  [attr.viewBox]="viewBox()"
+  role="img"
+  [attr.aria-label]="interactiva() ? 'Diana: toca donde entró la flecha' : 'Diana con las flechas de la entrada'"
+  (pointerdown)="empezar($event)"
+  (pointermove)="mover($event)"
+  (pointerup)="soltar()"
+  (pointercancel)="cancelar()"
+>
+  <rect [attr.x]="fondo().x" [attr.y]="fondo().y" [attr.width]="fondo().ancho" [attr.height]="fondo().alto" class="fuera" />
+  @for (c of centros(); track $index) {
+    <g [attr.transform]="'translate(0,' + -c + ')'">
+      @for (a of anillos(); track a.r) {
+        <circle [attr.r]="a.r" [class]="'anillo ' + a.clase" />
+      }
+      <line class="cruz" x1="-0.3" y1="0" x2="0.3" y2="0" />
+      <line class="cruz" x1="0" y1="-0.3" x2="0" y2="0.3" />
+    </g>
+  }
+  @for (f of impactosVista(); track $index) {
+    <g class="impacto" [attr.transform]="'translate(' + f.x + ',' + f.vy + ')'">
+      <circle [attr.r]="radio" />
+      @if (f.etiqueta) {
+        <text [attr.transform]="'scale(' + escala() + ')'" [attr.x]="radio / escala() + 0.15" [attr.y]="-radio / escala() - 0.05">{{ f.etiqueta }}</text>
+      }
+    </g>
+  }
+  @if (provisionalVista(); as p) {
+    <g class="reticula">
+      <line class="halo" [attr.x1]="vista().x" [attr.y1]="p.y" [attr.x2]="vista().x + vista().ancho" [attr.y2]="p.y" />
+      <line class="halo" [attr.x1]="p.x" [attr.y1]="vista().y" [attr.x2]="p.x" [attr.y2]="vista().y + vista().alto" />
+      <line [attr.x1]="vista().x" [attr.y1]="p.y" [attr.x2]="vista().x + vista().ancho" [attr.y2]="p.y" />
+      <line [attr.x1]="p.x" [attr.y1]="vista().y" [attr.x2]="p.x" [attr.y2]="vista().y + vista().alto" />
+    </g>
+    <circle class="provisional-circulo" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="radio" />
+    <g class="lectura" [attr.transform]="'translate(' + (vista().x + vista().ancho / 2) + ',' + vista().y + ') scale(' + escala() + ')'">
+      <rect x="-2.2" y="0.1" width="4.4" height="2.6" rx="0.6" />
+      <text x="0" y="2.05">{{ p.valor }}</text>
+    </g>
+  }
+</svg>

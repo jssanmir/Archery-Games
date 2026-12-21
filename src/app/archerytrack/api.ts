@@ -1,0 +1,244 @@
+/**
+ * Cliente del API de ArcheryTrack: solo lo que usa el juego. Es una clase sin Angular (recibe
+ * `fetch` y el token) para poder probarla sin navegador.
+ */
+
+export interface UsuarioArcheryTrack {
+  id: number;
+  nombre: string;
+  email: string;
+  arcoPreferido: string | null;
+  /** ARQUERO o ENTRENADOR. */
+  rol?: string;
+}
+
+/** Amigo de ArcheryTrack (le sigue o le sigue a él): se le puede añadir a la patrulla. */
+export interface AmigoArcheryTrack {
+  id: number;
+  nombre: string;
+}
+
+/** Media de un alumno en una disciplina en los últimos 90 días (lo que le comparte al entrenador). */
+export interface DisciplinaAlumno {
+  disciplina: string;
+  tiradas: number;
+  /** Por flecha; null sin flechas. */
+  media: number | null;
+  /** Null: la puntuación de la disciplina (dianas WA de anillos). */
+  tipoDiana: string | null;
+}
+
+export interface AlumnoArcheryTrack {
+  id: number;
+  nombre: string;
+  /** Datos del alumno sin cuenta (sus tiradas las apunta el entrenador); null si tiene cuenta. */
+  sinCuenta: unknown | null;
+  disciplinas: DisciplinaAlumno[];
+}
+
+/** Compañero de tiradas anteriores: con cuenta (`usuarioId`) o invitado (solo nombre). */
+export interface CompaneroArcheryTrack {
+  nombre: string;
+  usuarioId: number | null;
+}
+
+export interface Autenticacion {
+  token: string;
+  /** ISO-8601. */
+  expira: string;
+  usuario: UsuarioArcheryTrack;
+}
+
+export interface ResumenEstadisticas {
+  flechas: number;
+  mediaFlecha: number;
+}
+
+/** Estado de un reto entre móviles en ArcheryTrack (`/api/retos-juego`). */
+export type EstadoReto = 'ESPERANDO' | 'EN_JUEGO' | 'TERMINADO' | 'CANCELADO' | 'CADUCADO';
+
+export interface JugadorReto {
+  /** Desde 1 (el creador). */
+  orden: number;
+  nombre: string;
+  usuarioId: number | null;
+  yo: boolean;
+}
+
+export interface MensajeReto {
+  id: number;
+  orden: number;
+  ronda: number;
+  tipo: string;
+  datos: unknown;
+  creado: string;
+}
+
+export interface Reto {
+  codigo: string;
+  juego: string;
+  estado: EstadoReto;
+  config: unknown;
+  minJugadores: number;
+  maxJugadores: number;
+  creador: string | null;
+  jugadores: JugadorReto[];
+  miOrden: number | null;
+  miSecreto: unknown;
+  mensajes: MensajeReto[];
+  actualizado: string;
+}
+
+export interface NuevoReto {
+  juego: string;
+  config: unknown;
+  minJugadores: number;
+  maxJugadores: number;
+  /** Valores que ArcheryTrack reparte en secreto al empezar (Asesino: los anillos). */
+  reparto?: string[];
+}
+
+/** Error del API con su código HTTP (0 si no hubo respuesta: sin red). */
+export class ErrorApi extends Error {
+  constructor(
+    readonly estado: number,
+    mensaje: string,
+  ) {
+    super(mensaje);
+    this.name = 'ErrorApi';
+  }
+
+  /** Sin red o error del servidor: vale la pena reintentar más tarde. */
+  get temporal(): boolean {
+    return this.estado === 0 || this.estado === 429 || this.estado >= 500;
+  }
+}
+
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+export class ArcheryTrackApi {
+  constructor(
+    private readonly base: string,
+    private readonly fetchFn: Fetch,
+    private readonly token: () => string | null,
+  ) {}
+
+  login(email: string, password: string, recordar = true): Promise<Autenticacion> {
+    return this.peticion('POST', '/api/auth/login', { email, password, recordar }, false);
+  }
+
+  /**
+   * Entra con el ID token de Google (como «Continuar con Google» en ArcheryTrack). Si no hay cuenta
+   * con ese email, ArcheryTrack la crea (arquero).
+   */
+  google(idToken: string, recordar = true): Promise<Autenticacion> {
+    return this.peticion('POST', '/api/auth/google', { idToken, rol: 'ARQUERO', recordar }, false);
+  }
+
+  /** Entra con el código que Google da por el navegador y su verificador PKCE (plan B). */
+  googleCodigo(codigo: string, verificador: string, recordar = true): Promise<Autenticacion> {
+    return this.peticion('POST', '/api/auth/google/codigo', { codigo, verificador, rol: 'ARQUERO', recordar }, false);
+  }
+
+  /** Token nuevo antes de que caduque el actual. */
+  renovar(): Promise<Autenticacion> {
+    return this.peticion('POST', '/api/auth/renovar');
+  }
+
+  yo(): Promise<UsuarioArcheryTrack> {
+    return this.peticion('GET', '/api/auth/yo');
+  }
+
+  /** Resumen de estadísticas de una disciplina con la diana oficial desde una fecha (AAAA-MM-DD). */
+  async resumen(disciplina: 'SALA' | 'AIRE_LIBRE', desde: string): Promise<ResumenEstadisticas> {
+    const q = new URLSearchParams({ disciplina, desde, oficiales: 'true' });
+    const r = await this.peticion<{ resumen: ResumenEstadisticas }>('GET', `/api/estadisticas?${q}`);
+    return { flechas: r.resumen.flechas, mediaFlecha: r.resumen.mediaFlecha };
+  }
+
+  amigos(): Promise<AmigoArcheryTrack[]> {
+    return this.peticion<AmigoArcheryTrack[]>('GET', '/api/amigos').then((l) => l.map((a) => ({ id: a.id, nombre: a.nombre })));
+  }
+
+  /** Alumnos del entrenador, con cuenta o sin ella (403 si no es entrenador). */
+  alumnos(): Promise<AlumnoArcheryTrack[]> {
+    return this.peticion<AlumnoArcheryTrack[]>('GET', '/api/entrenador/alumnos').then((l) =>
+      l.map((a) => ({ id: a.id, nombre: a.nombre, sinCuenta: a.sinCuenta ?? null, disciplinas: a.disciplinas ?? [] })),
+    );
+  }
+
+  /** Compañeros de tiradas anteriores, del más reciente al más antiguo. */
+  companeros(): Promise<CompaneroArcheryTrack[]> {
+    return this.peticion<CompaneroArcheryTrack[]>('GET', '/api/sesiones/companeros').then((l) =>
+      l.map((c) => ({ nombre: c.nombre, usuarioId: c.usuarioId ?? null })),
+    );
+  }
+
+  /** Sube una partida entera; repetirla no duplica nada (por su `clienteId`). Devuelve el id de la tirada. */
+  async sincronizar(cuerpo: unknown): Promise<{ id: number }> {
+    const r = await this.peticion<{ id: number }>('POST', '/api/sesiones/sincronizar', cuerpo);
+    return { id: r.id };
+  }
+
+  crearReto(r: NuevoReto): Promise<Reto> {
+    return this.peticion('POST', '/api/retos-juego', r);
+  }
+
+  /** El reto con los mensajes posteriores a `desde` (id del último que se tiene). */
+  verReto(codigo: string, desde = 0): Promise<Reto> {
+    return this.peticion('GET', `/api/retos-juego/${encodeURIComponent(codigo)}?desde=${desde}`);
+  }
+
+  unirseAReto(codigo: string): Promise<Reto> {
+    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/unirse`);
+  }
+
+  empezarReto(codigo: string): Promise<Reto> {
+    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/empezar`);
+  }
+
+  /** Guarda lo que solo ve este jugador (Batalla Naval: sus barcos). Solo se puede una vez. */
+  guardarSecreto(codigo: string, secreto: unknown): Promise<Reto> {
+    return this.peticion('PUT', `/api/retos-juego/${encodeURIComponent(codigo)}/secreto`, { secreto });
+  }
+
+  /** Envía un mensaje de la ronda; repetirlo igual no duplica nada. */
+  enviarMensaje(codigo: string, ronda: number, tipo: string, datos: unknown): Promise<MensajeReto> {
+    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/mensajes`, { ronda, tipo, datos });
+  }
+
+  /** Termina el reto (o lo cancela su creador si aún no había empezado). */
+  terminarReto(codigo: string): Promise<Reto> {
+    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/terminar`);
+  }
+
+  private async peticion<T>(metodo: string, ruta: string, cuerpo?: unknown, conToken = true): Promise<T> {
+    const cabeceras: Record<string, string> = { Accept: 'application/json', 'Accept-Language': 'es' };
+    if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
+    const token = conToken ? this.token() : null;
+    if (token) cabeceras['Authorization'] = `Bearer ${token}`;
+    let respuesta: Response;
+    try {
+      respuesta = await this.fetchFn(this.base + ruta, {
+        method: metodo,
+        headers: cabeceras,
+        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      });
+    } catch {
+      throw new ErrorApi(0, 'Sin conexión con ArcheryTrack');
+    }
+    if (!respuesta.ok) {
+      throw new ErrorApi(respuesta.status, await mensajeDeError(respuesta));
+    }
+    return (await respuesta.json()) as T;
+  }
+}
+
+async function mensajeDeError(r: Response): Promise<string> {
+  try {
+    const cuerpo = (await r.json()) as { mensaje?: string; message?: string; detail?: string };
+    return cuerpo.mensaje ?? cuerpo.detail ?? cuerpo.message ?? `Error ${r.status}`;
+  } catch {
+    return `Error ${r.status}`;
+  }
+}

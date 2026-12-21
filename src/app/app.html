@@ -1,0 +1,14 @@
+<header class="barra-app">
+  <a routerLink="/" class="marca"><span aria-hidden="true">🏹🎯</span> Archery Games</a>
+  @if (cuenta.usuario(); as u) {
+    @if (sincronizacion.mias().length; as n) {
+      <span class="pendientes" title="Partidas pendientes de guardar en ArcheryTrack">⏳ {{ n }}</span>
+    }
+    <span class="usuario">{{ u.nombre }}</span>
+    <button type="button" class="enlace" (click)="salir()">Salir</button>
+  }
+</header>
+<main class="contenido">
+  <router-outlet />
+</main>
+<app-aviso-actualizacion />
