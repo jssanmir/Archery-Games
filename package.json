@@ -1,0 +1,47 @@
+{
+  "name": "archery-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Archery Games: seis modos de juego para arqueros (Cricket, Batalla Naval, Escalera, Poker, Cazador y Asesino), cada uno con su móvil, conectados con ArcheryTrack.",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.scripts.json",
+    "simular": "tsx scripts/simular.ts",
+    "build:android": "ng build --configuration production,android && cap sync android",
+    "build:ios": "ng build --configuration production,android && cap sync ios"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.31",
+    "@angular/cli": "^21.2.31",
+    "@angular/compiler-cli": "^21.2.0",
+    "@capacitor/cli": "^8.6.3",
+    "@types/node": "^22.20.7",
+    "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.2",
+    "jsdom": "^28.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  },
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capawesome/capacitor-app-update": "^8.1.1",
+    "@capgo/capacitor-social-login": "^8.5.12",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  }
+}

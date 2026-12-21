@@ -1,0 +1,126 @@
+@if (reto(); as r) {
+  <h1>{{ info()?.nombre ?? r.juego }}</h1>
+
+  @switch (r.estado) {
+    @case ('ESPERANDO') {
+      <section class="tarjeta centrado">
+        @if (r.miOrden) {
+          <p>Que los demás escaneen este QR con Archery Games o escriban el código.</p>
+          @if (qr(); as q) {
+            <img class="qr" [src]="q" alt="QR del reto {{ r.codigo }}" width="240" height="240" />
+          }
+          <p class="codigo">{{ r.codigo }}</p>
+        } @else {
+          <p>Te han retado. ¿Te unes?</p>
+          <button type="button" class="principal grande" [disabled]="retos.enviando()" (click)="retos.unirse(r.codigo)">Unirme</button>
+        }
+      </section>
+      <section class="tarjeta">
+        <h2>Jugadores ({{ r.jugadores.length }} de {{ r.maxJugadores }})</h2>
+        <ul class="jugadores">
+          @for (j of r.jugadores; track j.orden) {
+            <li>{{ j.nombre }}{{ j.yo ? ' (tú)' : '' }}</li>
+          }
+        </ul>
+        @if (faltan()) {
+          <p class="secundario">Falta{{ faltan() === 1 ? '' : 'n' }} {{ faltan() }} para poder empezar.</p>
+        }
+        @if (soyCreador()) {
+          <div class="botones">
+            <button type="button" class="principal" [disabled]="faltan() > 0 || retos.enviando()" (click)="retos.empezar()">Empezar</button>
+            <button type="button" (click)="retos.cancelar()">Cancelar el reto</button>
+          </div>
+        } @else if (r.miOrden) {
+          <p class="secundario">Empieza {{ r.creador }} cuando estéis todos.</p>
+        }
+      </section>
+    }
+    @case ('CADUCADO') {
+      <p class="tarjeta">Este reto ha caducado sin empezar. Crea otro.</p>
+      <a routerLink="/" class="boton">Volver al inicio</a>
+    }
+    @case ('CANCELADO') {
+      <p class="tarjeta">Este reto se canceló.</p>
+      <a routerLink="/" class="boton">Volver al inicio</a>
+    }
+    @default {
+      @if (partida(); as p) {
+        <section class="tarjeta marcador">
+          <table>
+            <tbody>
+              @for (f of filas(); track f.jugador) {
+                <tr [class.yo]="f.jugador === retos.yo()" [class.eliminado]="f.eliminado">
+                  <th scope="row">{{ f.nombre }}</th>
+                  <td>
+                    <strong>{{ f.valor }}</strong>
+                    @if (f.detalle) {
+                      <div class="pequeno secundario">{{ f.detalle }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (miSecreto(); as s) {
+            <p class="pequeno secreto">🔒 {{ s }}</p>
+          }
+        </section>
+
+        @if (ganador(); as g) {
+          <section class="tarjeta aviso centrado">
+            <h2>🏆 Gana {{ g }}</h2>
+            @if (guardada(); as gu) {
+              <p class="secundario pequeno">{{ gu }}</p>
+            }
+            <a routerLink="/" class="boton principal">Volver al inicio</a>
+          </section>
+        } @else if (retos.meToca()) {
+          <section class="tarjeta">
+            <p class="consigna">{{ consigna() }}</p>
+            <app-diana [impactos]="impactos()" [interactiva]="true" [valorMinimo]="valorMinimo()" [triple]="triple()" (marcar)="marcar($event)" />
+            <div class="tanda">
+              @for (i of [0, 1, 2].slice(0, flechasPorTanda()); track i) {
+                <span class="flecha">{{ flechas()[i]?.valor ?? '·' }}</span>
+              }
+            </div>
+            <div class="botones">
+              <button type="button" (click)="teclear('M')" [disabled]="flechas().length >= flechasPorTanda()">Fallo</button>
+              <button type="button" (click)="deshacer()" [disabled]="!flechas().length">Deshacer</button>
+              <button type="button" class="principal" [disabled]="flechas().length !== flechasPorTanda() || retos.enviando()" (click)="enviar()">
+                {{ retos.enviando() ? 'Enviando…' : 'Enviar tanda' }}
+              </button>
+            </div>
+          </section>
+        } @else {
+          <section class="tarjeta centrado">
+            <p class="consigna">{{ consigna() }}</p>
+            @if (esperandoA(); as a) {
+              <p class="secundario">Esperando la tanda de {{ a }}…</p>
+            } @else if (p.faltanRespuestas.length) {
+              <p class="secundario">Comprobando los impactos…</p>
+            }
+          </section>
+        }
+
+        @if (ultimaRonda().length) {
+          <section class="tarjeta">
+            <h2>Última ronda</h2>
+            <ul class="ronda pequeno">
+              @for (l of ultimaRonda(); track $index) {
+                <li>{{ l }}</li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  }
+  @if (retos.error(); as e) {
+    <p class="error" role="alert">{{ e }}</p>
+  }
+} @else if (retos.error(); as e) {
+  <p class="error" role="alert">{{ e }}</p>
+  <a routerLink="/" class="boton">Volver al inicio</a>
+} @else {
+  <p class="secundario centrado">Cargando el reto…</p>
+}

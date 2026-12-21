@@ -1,0 +1,59 @@
+.qr {
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px;
+  max-width: 70vw;
+  height: auto;
+}
+.codigo {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  margin: 8px 0 0;
+}
+.jugadores {
+  padding-left: 20px;
+}
+.marcador table {
+  width: 100%;
+  border-collapse: collapse;
+  th {
+    text-align: left;
+    padding: 6px 8px 6px 0;
+    font-weight: 600;
+  }
+  td {
+    padding: 6px 0;
+  }
+  tr.yo th {
+    color: var(--acento);
+  }
+  tr.eliminado {
+    opacity: 0.45;
+  }
+}
+.secreto {
+  margin: 8px 0 0;
+}
+.consigna {
+  font-weight: 600;
+}
+.tanda {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.flecha {
+  min-width: 44px;
+  padding: 6px;
+  text-align: center;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.ronda {
+  padding-left: 18px;
+  margin: 0;
+}

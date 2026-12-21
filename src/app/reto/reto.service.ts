@@ -1,0 +1,211 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { almacenLocal } from '../almacen';
+import { ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
+import { Cuenta } from '../archerytrack/cuenta.service';
+import { Sincronizacion } from '../archerytrack/sincronizacion.service';
+import { batalla } from '../../motores';
+import {
+  type ConfigReto,
+  type FlechaReto,
+  RESPUESTA,
+  TANDA,
+  jugadoresDelModo,
+  leerSecreto,
+  reconstruir,
+  repartoDelModo,
+  respuestaPendiente,
+} from './partida-reto';
+import { clienteId, cuerpoSincronizar } from './registro';
+
+/** Cada cuánto se preguntan los mensajes nuevos mientras se juega o se espera. */
+export const CADA_MS = 2500;
+
+/**
+ * El reto en curso en este móvil: lo crea o se une, lee los mensajes de los demás cada pocos segundos,
+ * manda las tandas y las respuestas con el secreto propio y, al acabar, sube la partida a ArcheryTrack.
+ */
+@Injectable({ providedIn: 'root' })
+export class RetoEnCurso {
+  private readonly cuenta = inject(Cuenta);
+  private readonly sincronizacion = inject(Sincronizacion);
+  private readonly ultimo = almacenLocal('ag.reto');
+
+  readonly reto = signal<Reto | null>(null);
+  readonly mensajes = signal<MensajeReto[]>([]);
+  readonly error = signal<string | null>(null);
+  readonly enviando = signal(false);
+  private temporizador: ReturnType<typeof setTimeout> | null = null;
+  private creadaEn = new Date().toISOString();
+  private subida = false;
+
+  readonly config = computed(() => (this.reto()?.config ?? null) as ConfigReto | null);
+  /** Mi índice en el motor (desde 0). */
+  readonly yo = computed(() => {
+    const o = this.reto()?.miOrden;
+    return o == null ? null : o - 1;
+  });
+  readonly nombres = computed(() => (this.reto()?.jugadores ?? []).map((j) => j.nombre));
+  readonly partida = computed(() => {
+    const r = this.reto();
+    const c = this.config();
+    if (!r || !c || r.estado === 'ESPERANDO' || r.estado === 'CADUCADO' || r.estado === 'CANCELADO') return null;
+    return reconstruir(c, r.jugadores.length, this.mensajes());
+  });
+  /** Me toca mandar mi tanda en este paso. */
+  readonly meToca = computed(() => {
+    const p = this.partida();
+    const yo = this.yo();
+    return !!p && yo !== null && p.faltanTandas.includes(yo);
+  });
+
+  /** Código del último reto abierto en este móvil, para volver a él. */
+  ultimoCodigo(): string | null {
+    return this.ultimo.leer() || null;
+  }
+
+  /** Crea el reto; `jugadores` fija cuántos (Escalera: 2 o 4); si no, los que admita el modo. */
+  async crear(c: ConfigReto, jugadores?: number): Promise<string> {
+    const { min, max } = jugadores ? { min: jugadores, max: jugadores } : jugadoresDelModo(c.juego);
+    const r = await this.cuenta.api.crearReto({ juego: c.juego, config: c, minJugadores: min, maxJugadores: max, reparto: repartoDelModo(c) });
+    this.poner(r, []);
+    return r.codigo;
+  }
+
+  async unirse(codigo: string): Promise<string> {
+    const r = await this.cuenta.api.unirseAReto(normalizarCodigo(codigo));
+    this.poner(r, r.mensajes);
+    return r.codigo;
+  }
+
+  /** Abre el reto y empieza a preguntar por los mensajes nuevos. */
+  async abrir(codigo: string): Promise<void> {
+    codigo = normalizarCodigo(codigo);
+    if (this.reto()?.codigo !== codigo) {
+      this.reto.set(null);
+      this.mensajes.set([]);
+      this.subida = false;
+      this.creadaEn = new Date().toISOString();
+    }
+    this.ultimo.escribir(codigo);
+    await this.refrescar(codigo);
+  }
+
+  cerrar(): void {
+    if (this.temporizador) clearTimeout(this.temporizador);
+    this.temporizador = null;
+  }
+
+  async empezar(): Promise<void> {
+    const r = this.reto();
+    if (!r) return;
+    await this.accion(async () => this.poner(await this.cuenta.api.empezarReto(r.codigo), this.mensajes()));
+    await this.alDia();
+  }
+
+  /** Cancela un reto que aún no ha empezado (solo su creador). */
+  async cancelar(): Promise<void> {
+    const r = this.reto();
+    if (!r) return;
+    await this.accion(async () => this.poner(await this.cuenta.api.terminarReto(r.codigo), this.mensajes()));
+    this.ultimo.escribir('');
+  }
+
+  async enviarTanda(flechas: FlechaReto[]): Promise<void> {
+    const r = this.reto();
+    const p = this.partida();
+    if (!r || !p || !this.meToca()) return;
+    await this.accion(async () => {
+      const m = await this.cuenta.api.enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
+      this.añadir([m]);
+    });
+    await this.alDia();
+  }
+
+  private async refrescar(codigo: string): Promise<void> {
+    if (this.temporizador) clearTimeout(this.temporizador);
+    try {
+      const desde = this.mensajes().at(-1)?.id ?? 0;
+      const r = await this.cuenta.api.verReto(codigo, desde);
+      this.poner(r, [...this.mensajes(), ...r.mensajes]);
+      this.error.set(null);
+      await this.alDia();
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : String(e));
+      if (e instanceof ErrorApi && e.estado === 404) return;
+    }
+    const estado = this.reto()?.estado;
+    if (estado === 'ESPERANDO' || estado === 'EN_JUEGO') {
+      this.temporizador = setTimeout(() => void this.refrescar(codigo), CADA_MS);
+    }
+  }
+
+  /** Lo que este móvil tiene que hacer solo: guardar su secreto, contestar y, al acabar, subir la partida. */
+  private async alDia(): Promise<void> {
+    const r = this.reto();
+    const c = this.config();
+    const yo = this.yo();
+    const p = this.partida();
+    if (!r || !c || yo === null || !p || r.estado === 'CANCELADO') return;
+    if (c.juego === 'BATALLA_NAVAL' && r.miSecreto == null && p.estado.juego === 'BATALLA_NAVAL') {
+      const secreto = batalla.crearSecreto(p.estado, (Math.random() * 2 ** 32) >>> 0);
+      try {
+        this.poner(await this.cuenta.api.guardarSecreto(r.codigo, secreto), this.mensajes());
+      } catch (e) {
+        // Otro intento ya lo guardó: se lee en el siguiente refresco
+        if (!(e instanceof ErrorApi && e.estado === 409)) throw e;
+      }
+      return;
+    }
+    const respuesta = respuestaPendiente(p, yo, leerSecreto(c.juego, this.reto()?.miSecreto));
+    if (respuesta !== undefined) {
+      const m = await this.cuenta.api.enviarMensaje(r.codigo, p.paso, RESPUESTA, respuesta);
+      this.añadir([m]);
+      return this.alDia();
+    }
+    if (p.estado.fase === 'TERMINADA' && !this.subida) {
+      this.subida = true;
+      if (r.estado === 'EN_JUEGO') this.poner(await this.cuenta.api.terminarReto(r.codigo).catch(() => r), this.mensajes());
+      const orden = yo + 1;
+      this.sincronizacion.poner(
+        clienteId(r.codigo, orden),
+        cuerpoSincronizar({ codigo: r.codigo, config: c, orden, partida: p, creadaEn: this.creadaEn, ahora: new Date() }, true),
+      );
+      void this.sincronizacion.procesar();
+      this.ultimo.escribir('');
+    }
+  }
+
+  private poner(r: Reto, mensajes: MensajeReto[]): void {
+    this.reto.set(r);
+    this.mensajes.set(sinRepetir(mensajes));
+  }
+
+  private añadir(m: MensajeReto[]): void {
+    this.mensajes.set(sinRepetir([...this.mensajes(), ...m]));
+  }
+
+  private async accion(f: () => Promise<void>): Promise<void> {
+    this.enviando.set(true);
+    try {
+      await f();
+      this.error.set(null);
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : String(e));
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+}
+
+function sinRepetir(m: MensajeReto[]): MensajeReto[] {
+  const vistos = new Map<number, MensajeReto>();
+  for (const x of m) vistos.set(x.id, x);
+  return [...vistos.values()].sort((a, b) => a.id - b.id);
+}
+
+/** El código tal como se teclea o se lee del QR (también un enlace que acaba en el código). */
+export function normalizarCodigo(texto: string): string {
+  const t = texto.trim().toUpperCase();
+  const m = /([A-Z2-9]{6})\s*$/.exec(t);
+  return m ? (m[1] as string) : t;
+}
