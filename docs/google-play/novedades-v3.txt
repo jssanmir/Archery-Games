@@ -1,0 +1,63 @@
+<es-ES>
+Primera versión:
+• 6 juegos para tu diana: Cricket, Batalla Naval, Escalera, Poker, Cazador y Asesino.
+• Reta a otro arquero con un QR: cada uno apunta sus flechas en su móvil.
+• ¿Sin rival? Juega contra Alicia, que se adapta a tu nivel.
+• Reglas y duración estimada en cada juego.
+• Las partidas se guardan en tu historial de ArcheryTrack.
+• En 7 idiomas.
+</es-ES>
+<en-US>
+First release:
+• 6 games for your target face: Cricket, Battleship, Ladder, Poker, Hunter and Killer.
+• Challenge another archer with a QR code: each one scores their arrows on their own phone.
+• No opponent? Play against Alicia, who adapts to your level.
+• Rules and estimated length for every game.
+• Games are saved to your ArcheryTrack history.
+• Available in 7 languages.
+</en-US>
+<ca>
+Primera versió:
+• 6 jocs per a la teva diana: Cricket, Batalla Naval, Escala, Pòquer, Caçador i Assassí.
+• Repta un altre arquer amb un QR: cadascú apunta les seves fletxes al seu mòbil.
+• Sense rival? Juga contra l'Alicia, que s'adapta al teu nivell.
+• Regles i durada estimada a cada joc.
+• Les partides es desen al teu historial d'ArcheryTrack.
+• En 7 idiomes.
+</ca>
+<fr-FR>
+Première version :
+• 6 jeux pour votre blason : Cricket, Bataille navale, Échelle, Poker, Chasseur et Tueur.
+• Défiez un autre archer avec un QR code : chacun note ses flèches sur son propre téléphone.
+• Pas d'adversaire ? Jouez contre Alicia, qui s'adapte à votre niveau.
+• Règles et durée estimée pour chaque jeu.
+• Les parties sont enregistrées dans votre historique ArcheryTrack.
+• Disponible en 7 langues.
+</fr-FR>
+<it-IT>
+Prima versione:
+• 6 giochi per il tuo bersaglio: Cricket, Battaglia navale, Scala, Poker, Cacciatore e Assassino.
+• Sfida un altro arciere con un QR: ognuno segna le sue frecce sul proprio telefono.
+• Nessun avversario? Gioca contro Alicia, che si adatta al tuo livello.
+• Regole e durata stimata per ogni gioco.
+• Le partite vengono salvate nella tua cronologia di ArcheryTrack.
+• In 7 lingue.
+</it-IT>
+<de-DE>
+Erste Version:
+• 6 Spiele für deine Auflage: Cricket, Schiffe versenken, Leiter, Poker, Jäger und Killer.
+• Fordere andere Schützen per QR-Code heraus: Jeder trägt seine Pfeile auf dem eigenen Handy ein.
+• Kein Gegner? Spiel gegen Alicia, die sich deinem Niveau anpasst.
+• Regeln und geschätzte Dauer bei jedem Spiel.
+• Partien werden in deinem ArcheryTrack-Verlauf gespeichert.
+• In 7 Sprachen.
+</de-DE>
+<ko-KR>
+첫 번째 버전:
+• 과녁으로 즐기는 6가지 게임: 크리켓, 배틀십, 사다리, 포커, 사냥꾼, 킬러.
+• QR 코드로 다른 궁수에게 도전하세요. 각자 자기 휴대폰에 화살 점수를 기록합니다.
+• 상대가 없나요? 실력에 맞춰 주는 알리시아와 대결하세요.
+• 게임마다 규칙과 예상 소요 시간을 확인할 수 있습니다.
+• 경기는 ArcheryTrack 기록에 저장됩니다.
+• 7개 언어 지원.
+</ko-KR>
