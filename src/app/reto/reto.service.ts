@@ -199,7 +199,7 @@ export class RetoEnCurso {
   private async refrescar(codigo: string): Promise<void> {
     if (this.temporizador) clearTimeout(this.temporizador);
     try {
-      const desde = this.mensajes().at(-1)?.id ?? 0;
+      const desde = this.leidoHasta();
       const r = await this.servidor(codigo).verReto(codigo, desde);
       if (this.siguiendo !== codigo) return;
       this.poner(r, [...this.mensajes(), ...r.mensajes]);
@@ -265,6 +265,15 @@ export class RetoEnCurso {
   /** Deja de ofrecer «Volver al reto» para este código. */
   private olvidar(codigo: string): void {
     if (this.ultimoCodigo() === codigo) this.ultimo.escribir('');
+  }
+
+  /**
+   * Id desde el que pedir mensajes: el último de los pasos ya resueltos. El paso en curso se pide entero cada
+   * vez, porque la tanda de un rival puede tener un id menor que la propia (ya guardada) y no haberse leído aún.
+   */
+  private leidoHasta(): number {
+    const paso = this.partida()?.paso ?? 0;
+    return this.mensajes().reduce((id, m) => (m.ronda < paso ? Math.max(id, m.id) : id), 0);
   }
 
   private servidor(codigo: string): ServidorRetos {
