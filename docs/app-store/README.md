@@ -33,19 +33,25 @@ Los pasos de alta (identificador, App Store Connect, secretos, TestFlight) está
 
 ## App Review Information
 
-- **Sign-in required:** sí. Apple solo deja poner una cuenta, pero un reto necesita dos jugadores: pon la
-  cuenta A en los campos y la B en las notas. Las dos con una tirada previa con arco y categoría.
-- **Notes**:
+- **Sign-in required:** sí. Apple solo deja poner una cuenta: pon la cuenta A en los campos y la B en las notas,
+  por si prueban también un reto entre dos móviles. Las dos con una tirada previa con arco y categoría.
+- **Notes** (en inglés; la app sale en inglés en un iPhone en inglés). Lo primero que leen es que con un solo
+  iPhone pueden jugar entera una partida contra Alicia, así no la rechazan por necesitar dos dispositivos:
 
-  > Archery Games lets archers play scoring games (Cricket, Poker, Battleship...) with real arrows on a real target.
-  > Each player marks where their arrows landed by tapping the on-screen target, on their own phone; no bow is
-  > needed to review it, just tap the target.
-  > A challenge needs two players. Sign in with account A (above) on the device, choose a game and tap
-  > "Crear reto": a QR and a 6-letter code appear. On a second device with Archery Games, sign in with
-  > account B and tap "Unirme a un reto", then scan the QR or type the code.
-  > Account B: <email> / <password>.
+  > Archery Games lets archers play scoring games (Cricket, Poker, Battleship...) with real arrows on a real target. Each player marks where their arrows landed by tapping the on-screen target; no bow is needed to review it, just tap the target.
+  >
+  > TESTING WITH ONE DEVICE: sign in with the account above, choose any 1 vs 1 game (for example Cricket or Battleship) and tap "Play against Alicia". Alicia is a virtual rival that shoots against you, so a whole game can be played on a single iPhone. When it ends, "Another duel with Alicia" starts a new one.
+  >
+  > TESTING A CHALLENGE BETWEEN TWO PLAYERS (optional, needs a second device): sign in with the account above, choose a game and tap "Create challenge": a QR code and a 6-letter code appear. On a second device with Archery Games, sign in with account B and tap "Join a challenge", then scan the QR or type the code.
+  > Account B: <email> / <password>
+  >
   > The camera is only used to scan the challenge QR; no images are stored or sent.
-  > Account deletion: home screen > "Eliminar cuenta de ArcheryTrack" (opens https://www.archerytrack.com/eliminar-cuenta).
+  > Account deletion: home screen > "Delete ArcheryTrack account" (opens https://www.archerytrack.com/eliminar-cuenta).
 
-  Ojo: el segundo jugador necesita Archery Games (otro iPhone, o la versión web si se publica). Si Apple solo
-  prueba con un dispositivo, puede rechazarla por no poder jugar; un modo práctica en solitario lo evitaría.
+## TestFlight
+
+- **What to Test** (Test Information → Beta App Description / What to Test):
+
+  > Play a full game against Alicia, the virtual rival: choose Cricket, Battleship, Ladder, Poker or Hunter and tap "Play against Alicia". Then, if you have a second phone, create a challenge, join it from the other phone by scanning the QR, and play a game marking your arrows on the target. Check that the game ends with the summary and is saved to your ArcheryTrack history.
+
+- En las notas de revisión de la beta (Beta App Review Information) pega las mismas notas de arriba.

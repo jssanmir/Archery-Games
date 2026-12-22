@@ -18,8 +18,10 @@ Aquí está lo que se pega en la ficha.
 - **Política de privacidad:** `https://www.archerytrack.com/privacidad/archery-games`
 - **Acceso a la aplicación:** «Todas o algunas funciones están restringidas». Añade dos cuentas de prueba de
   ArcheryTrack (email y contraseña), cada una con una tirada previa con arco y categoría, e indica:
-  «Inicia sesión con la cuenta A, elige un modo y pulsa Crear reto. En otro móvil o navegador, inicia sesión con
-  la cuenta B, pulsa Unirme a un reto y escribe el código. Las flechas se marcan tocando la diana.»
+  «Con un solo móvil: inicia sesión con la cuenta A, elige un modo 1 contra 1 (por ejemplo Cricket) y pulsa
+  Jugar contra Alicia; Alicia es una rival virtual y la partida se juega entera en ese móvil. Para un reto entre
+  dos jugadores: con la cuenta A pulsa Crear reto; en otro móvil, inicia sesión con la cuenta B, pulsa Unirme a
+  un reto y escribe el código. Las flechas se marcan tocando la diana.»
 - **Anuncios:** No.
 - **Clasificación de contenido:** categoría *Juegos* (o *Todas las demás*), sin violencia, sexo, drogas ni
   apuestas con dinero (el «Poker de Flechas» no usa cartas ni dinero). Interacción entre usuarios: **sí**, los
