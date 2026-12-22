@@ -166,7 +166,7 @@ async function capturar(idioma) {
     await empezar(a, b, juego);
     await jugar(a, b, rondas);
     await marcar(a, abertura);
-    await foto(a, nombre, 'app-marcador');
+    await foto(a, nombre);
   }
 
   // Batalla Naval hasta el final: resumen de la partida, desde el móvil de quien gana

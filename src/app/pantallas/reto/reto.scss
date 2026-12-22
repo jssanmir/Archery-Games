@@ -20,6 +20,26 @@
 .consigna {
   font-weight: 600;
 }
+/* La diana, la tanda y los botones caben en la pantalla sin bajar */
+.apuntar {
+  padding: 10px;
+  .consigna {
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  app-diana {
+    --alto-diana: max(220px, calc(100dvh - 340px - var(--zona-segura-arriba) - var(--zona-segura-abajo)));
+  }
+  .tanda {
+    margin: 8px 0;
+  }
+  .botones {
+    margin-top: 0;
+    button {
+      flex: 1 1 auto;
+    }
+  }
+}
 .tanda {
   display: flex;
   justify-content: center;

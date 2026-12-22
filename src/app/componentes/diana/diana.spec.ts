@@ -39,56 +39,80 @@ describe('Diana', () => {
     expect(marcadas.map((m) => m.posicion)).toEqual([{ x: 4, y: 0 }]);
   });
 
-  describe('con la diana ampliada, cerca del borde', () => {
-    // La diana ocupa 100 × 100 px en pantalla; la franja de paneo es de 15 px
-    function preparar() {
+  describe('con la diana ampliada', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    // La diana ocupa 220 × 220 px (10 px por zona sin ampliar); la franja de paneo es de 33 px
+    const raton = (tipo: string, clientX: number, clientY: number, timeStamp: number) =>
+      ({ pointerType: 'mouse', type: tipo, pointerId: 1, clientX, clientY, timeStamp, target: document.createElement('div') }) as unknown as PointerEvent;
+    const vista = () => viewBox()!.split(' ').map(Number) as [number, number, number, number];
+
+    function preparar(x = 110, y = 110) {
       crear(4);
       const svg = (fixture.nativeElement as HTMLElement).querySelector('svg')!;
-      vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+      vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 220, 220));
       vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
-      vi.spyOn(diana, 'aZonas').mockReturnValue({ x: 0, y: 0 });
-      llamar('empezar', tocar('pointerdown', 50, 50));
+      llamar('empezar', raton('pointerdown', x, y, 0));
       fixture.detectChanges();
-      expect(viewBox()).toBe('-2.75 -2.75 5.5 5.5');
     }
 
-    it('al llevar el dedo al borde derecho la vista y el punto avanzan hacia la derecha', () => {
-      preparar();
-      llamar('mover', tocar('pointermove', 98, 50));
+    /** Arrastra el dedo en línea recta, con un movimiento cada 10 ms. */
+    function arrastrar(desde: [number, number], hasta: [number, number], pasos: number) {
+      for (let i = 1; i <= pasos; i++) {
+        const t = i / pasos;
+        llamar('mover', raton('pointermove', desde[0] + (hasta[0] - desde[0]) * t, desde[1] + (hasta[1] - desde[1]) * t, i * 10));
+      }
       fixture.detectChanges();
-      const [x, y] = viewBox()!.split(' ').map(Number);
-      expect(x).toBeGreaterThan(-2.75);
-      expect(y).toBe(-2.75);
-      expect(diana.provisional()!.x).toBeGreaterThan(0);
-      expect(diana.provisional()!.y).toBe(0);
-      expect(window.requestAnimationFrame).toHaveBeenCalled();
+    }
+
+    it('despacio, la vista está quieta y se afina con toda la ampliación', () => {
+      preparar();
+      arrastrar([110, 110], [118, 110], 40);
+      expect(viewBox()).toBe('-2.75 -2.75 5.5 5.5');
+      expect(diana.provisional()!.x).toBeCloseTo(0.2, 1);
     });
 
-    it('arriba, el punto sube (la Y de las zonas va hacia arriba)', () => {
+    it('deprisa, la vista recorre la diana con el dedo sin llegar al borde', () => {
       preparar();
-      llamar('mover', tocar('pointermove', 50, 2));
-      expect(diana.provisional()!.y).toBeGreaterThan(0);
+      arrastrar([110, 110], [170, 60], 10);
+      const [x, y] = vista();
+      expect(x).toBeGreaterThan(0);
+      expect(y).toBeLessThan(-5);
+      // El punto llega casi a donde estaría el dedo en la diana sin ampliar (6, 5)
+      expect(diana.provisional()!.x).toBeGreaterThan(5);
+      expect(diana.provisional()!.y).toBeGreaterThan(4);
+    });
+
+    it('el punto marcado queda siempre bajo el dedo', () => {
+      preparar();
+      arrastrar([110, 110], [160, 80], 7);
+      const [x, y, ancho, alto] = vista();
+      expect(diana.provisional()!.x).toBeCloseTo(x + (160 / 220) * ancho, 1);
+      expect(-diana.provisional()!.y).toBeCloseTo(y + (80 / 220) * alto, 1);
+    });
+
+    it('con el dedo quieto junto al borde sigue avanzando', () => {
+      preparar();
+      arrastrar([110, 110], [215, 110], 1000);
+      const [antes] = vista();
+      const punto = diana.provisional()!.x;
+      (diana as unknown as { panear(): void }).panear();
+      fixture.detectChanges();
+      expect(vista()[0]).toBeGreaterThan(antes);
+      expect(diana.provisional()!.x).toBeGreaterThan(punto);
     });
 
     it('no se sale de la diana completa', () => {
       preparar();
-      diana.vista.set({ x: 5.5, y: -2.75, ancho: 5.5, alto: 5.5 });
-      llamar('mover', tocar('pointermove', 99, 50));
-      fixture.detectChanges();
-      expect(viewBox()).toBe('5.5 -2.75 5.5 5.5');
+      arrastrar([110, 110], [400, -200], 10);
+      expect(viewBox()).toBe('5.5 -11 5.5 5.5');
     });
 
-    it('en el centro, o sin haber movido el dedo, no se desplaza', () => {
-      preparar();
-      llamar('mover', tocar('pointermove', 70, 50));
-      fixture.detectChanges();
-      expect(viewBox()).toBe('-2.75 -2.75 5.5 5.5');
-
-      llamar('soltar');
-      llamar('empezar', tocar('pointerdown', 97, 50));
-      llamar('mover', tocar('pointermove', 98, 50));
-      fixture.detectChanges();
-      expect(viewBox()).toBe('-2.75 -2.75 5.5 5.5');
+    it('sin haber movido casi el dedo, no se desplaza aunque esté junto al borde', () => {
+      preparar(200, 110);
+      const antes = viewBox();
+      arrastrar([200, 110], [201, 110], 10);
+      expect(viewBox()).toBe(antes);
     });
   });
 });

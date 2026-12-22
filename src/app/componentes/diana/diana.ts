@@ -34,6 +34,12 @@ const MARGEN_PANEO = 0.15;
 const VELOCIDAD_PANEO = 0.025;
 /** El paneo empieza cuando el dedo se ha movido; así no salta solo al tocar cerca del borde (px). */
 const UMBRAL_PANEO = 10;
+/**
+ * Con la lupa, la vista acompaña al dedo según lo deprisa que va (px/ms): por debajo de la primera
+ * velocidad está quieta, para afinar; a partir de la segunda recorre la diana entera con el dedo.
+ */
+const VELOCIDAD_AFINAR = 0.03;
+const VELOCIDAD_RECORRER = 0.3;
 const LADO_COMPLETO = 22;
 
 interface Vista {
@@ -52,8 +58,8 @@ type Provisional = Posicion & { valor: string };
 /**
  * Diana WA en SVG (completa, reducida o triple vertical), versión simplificada de la de
  * ArcheryTrack. Se marca una flecha tocando donde entró: mientras se arrastra se ve el punto y su
- * valor (ampliado como con una lupa) y se anota al levantar el dedo. Ampliada, si se arrastra el
- * dedo hasta cerca de un borde la vista se desplaza hacia ese lado, como en ArcheryTrack.
+ * valor (ampliado como con una lupa) y se anota al levantar el dedo. Ampliada, la vista se desplaza
+ * por la diana con el dedo (más cuanto más deprisa va) y sigue avanzando si se deja cerca de un borde.
  */
 @Component({
   selector: 'app-diana',
@@ -98,6 +104,9 @@ export class Diana {
   private inicio: { x: number; y: number } | null = null;
   private dedo: { x: number; y: number } | null = null;
   private paneoActivo = false;
+  /** Velocidad suavizada del dedo (px/ms) y cuándo se movió por última vez. */
+  private velocidad = 0;
+  private instante = 0;
   private fotograma: number | null = null;
 
   protected empezar(e: PointerEvent): void {
@@ -105,6 +114,8 @@ export class Diana {
     this.desplazamiento = e.pointerType === 'touch' ? DESPLAZAMIENTO_DEDO : 0;
     this.inicio = this.dedo = { x: e.clientX, y: e.clientY };
     this.paneoActivo = false;
+    this.velocidad = 0;
+    this.instante = e.timeStamp;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     this.mover(e);
     const p = this.provisional();
@@ -125,6 +136,7 @@ export class Diana {
 
   protected mover(e: PointerEvent): void {
     if (!this.interactiva() || (e.type === 'pointermove' && !this.provisional())) return;
+    if (e.type === 'pointermove') this.seguirDedo(e);
     const p = this.aZonas(e.clientX, e.clientY);
     if (p) this.fijar(p);
     if (e.type !== 'pointermove' || !this.inicio) return;
@@ -155,17 +167,54 @@ export class Diana {
   }
 
   /**
+   * Con la diana ampliada, desplaza la vista en el sentido del dedo. Deprisa, el punto avanza por la
+   * diana lo mismo que sin ampliar, así que se llega a cualquier anillo sin levantar el dedo; despacio,
+   * la vista no se mueve y se afina con toda la ampliación.
+   */
+  private seguirDedo(e: PointerEvent): void {
+    const vista = this.vista();
+    const completa = this.vistaCompleta();
+    const escala = this.pxPorZona(completa);
+    if (!this.dedo || !escala || vista.ancho >= completa.ancho) return;
+    const dx = e.clientX - this.dedo.x;
+    const dy = e.clientY - this.dedo.y;
+    const ms = Math.max(1, e.timeStamp - this.instante);
+    this.instante = e.timeStamp;
+    this.velocidad = (this.velocidad + Math.hypot(dx, dy) / ms) / 2;
+    const ritmo = Math.max(0, Math.min(1, (this.velocidad - VELOCIDAD_AFINAR) / (VELOCIDAD_RECORRER - VELOCIDAD_AFINAR)));
+    const avance = (ritmo * (1 - vista.ancho / completa.ancho)) / escala;
+    this.desplazarVista(dx * avance, dy * avance);
+  }
+
+  /** Mueve la vista ampliada sin salirse de la diana completa; dice si se ha movido. */
+  private desplazarVista(dx: number, dy: number): boolean {
+    const vista = this.vista();
+    const completa = this.vistaCompleta();
+    const limitar = (v: number, min: number, sobra: number) => Math.max(min, Math.min(min + sobra, v));
+    const x = limitar(vista.x + dx, completa.x, completa.ancho - vista.ancho);
+    const y = limitar(vista.y + dy, completa.y, completa.alto - vista.alto);
+    if (x === vista.x && y === vista.y) return false;
+    this.vista.set({ ...vista, x, y });
+    return true;
+  }
+
+  /** Píxeles de pantalla por zona con esa vista (el SVG la encaja entera y centrada en su caja). */
+  private pxPorZona(vista: Vista): number {
+    const caja = this.svg().nativeElement.getBoundingClientRect();
+    return Math.min(caja.width / vista.ancho, caja.height / vista.alto);
+  }
+
+  /**
    * Con la diana ampliada y el dedo cerca de un borde, desplaza la vista hacia ese lado (más
    * deprisa cuanto más cerca) mientras siga ahí. El dedo queda quieto en la pantalla, así que el
    * punto marcado avanza con la vista.
    */
   private panear(): void {
     this.fotograma = null;
-    const p = this.provisional();
     const dedo = this.dedo;
     const vista = this.vista();
     const completa = this.vistaCompleta();
-    if (!p || !dedo || vista.ancho >= completa.ancho) return;
+    if (!this.provisional() || !dedo || vista.ancho >= completa.ancho) return;
     const caja = this.svg().nativeElement.getBoundingClientRect();
     if (!caja.width || !caja.height) return;
     // Hacia dónde y cuánto: -1..1 en cada eje según lo que se ha metido el dedo en el margen
@@ -176,15 +225,9 @@ export class Diana {
       return t < 1 ? -Math.min(1, 1 - t) : fin < 1 ? Math.min(1, 1 - fin) : 0;
     };
     const paso = vista.ancho * VELOCIDAD_PANEO;
-    const limitar = (v: number, min: number, sobra: number) => Math.max(min, Math.min(min + sobra, v));
-    const x = limitar(vista.x + empuje(dedo.x, caja.left, caja.width) * paso, completa.x, completa.ancho - vista.ancho);
-    const y = limitar(vista.y + empuje(dedo.y, caja.top, caja.height) * paso, completa.y, completa.alto - vista.alto);
-    const dx = x - vista.x;
-    const dy = y - vista.y;
-    if (!dx && !dy) return;
-    this.vista.set({ ...vista, x, y });
-    // La Y de la vista crece hacia abajo; la de las zonas, hacia arriba
-    this.fijar({ x: p.x + dx, y: this.alturaAbsoluta(p) - dy });
+    if (!this.desplazarVista(empuje(dedo.x, caja.left, caja.width) * paso, empuje(dedo.y, caja.top, caja.height) * paso)) return;
+    const punto = this.aZonas(dedo.x, dedo.y);
+    if (punto) this.fijar(punto);
     this.fotograma = requestAnimationFrame(() => this.panear());
   }
 
@@ -200,10 +243,19 @@ export class Diana {
     return p.y + (this.triple() ? centroSpot(p.spot) : 0);
   }
 
+  /**
+   * De la pantalla a la diana. Se calcula con la vista actual y no con la matriz del SVG, que entre dos
+   * movimientos del dedo aún puede ser la de la vista anterior.
+   */
   aZonas(clienteX: number, clienteY: number): Posicion | null {
-    const matriz = this.svg().nativeElement.getScreenCTM?.();
-    if (!matriz) return null;
-    const punto = new DOMPoint(clienteX, clienteY).matrixTransform(matriz.inverse());
+    const vista = this.vista();
+    const escala = this.pxPorZona(vista);
+    if (!escala) return null;
+    const caja = this.svg().nativeElement.getBoundingClientRect();
+    const punto = {
+      x: vista.x + vista.ancho / 2 + (clienteX - caja.left - caja.width / 2) / escala,
+      y: vista.y + vista.alto / 2 + (clienteY - caja.top - caja.height / 2) / escala,
+    };
     const maximo = DESVIACION_MAXIMA + (this.triple() ? SEPARACION_TRIPLE : 0);
     const limitar = (v: number, m: number) => Math.round(Math.max(-m, Math.min(m, v)) * 100) / 100;
     return { x: limitar(punto.x, DESVIACION_MAXIMA), y: limitar(-punto.y + this.desplazamiento, maximo) };

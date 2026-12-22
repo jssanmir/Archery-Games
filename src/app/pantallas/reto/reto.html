@@ -50,6 +50,35 @@
     }
     @default {
       @if (partida(); as p) {
+        <!-- Lo primero, la diana: se apunta sin tener que bajar; el marcador y el progreso van debajo -->
+        @if (retos.meToca()) {
+          <section class="tarjeta apuntar">
+            <p class="consigna">{{ consigna() }}</p>
+            <app-diana [impactos]="impactos()" [interactiva]="true" [valorMinimo]="valorMinimo()" [triple]="triple()" (marcar)="marcar($event)" />
+            <div class="tanda">
+              @for (i of [0, 1, 2].slice(0, flechasPorTanda()); track i) {
+                <span class="flecha">{{ flechas()[i]?.valor ?? '·' }}</span>
+              }
+            </div>
+            <div class="botones">
+              <button type="button" (click)="teclear('M')" [disabled]="flechas().length >= flechasPorTanda()">{{ 'reto.fallo' | t }}</button>
+              <button type="button" (click)="deshacer()" [disabled]="!flechas().length">{{ 'reto.deshacer' | t }}</button>
+              <button type="button" class="principal" [disabled]="flechas().length !== flechasPorTanda() || retos.enviando()" (click)="enviar()">
+                {{ (retos.enviando() ? 'reto.enviando' : 'reto.enviarTanda') | t }}
+              </button>
+            </div>
+          </section>
+        } @else if (!ganador()) {
+          <section class="tarjeta centrado">
+            <p class="consigna">{{ consigna() }}</p>
+            @if (esperandoA(); as a) {
+              <p class="secundario">{{ retos.alicia() ? ('reto.aliciaTira' | t) : ('reto.esperando' | t: { nombres: a }) }}</p>
+            } @else if (p.faltanRespuestas.length) {
+              <p class="secundario">{{ 'reto.comprobando' | t }}</p>
+            }
+          </section>
+        }
+
         <section class="tarjeta">
           <app-marcador [estado]="p.estado" [nombres]="retos.nombres()" [yo]="retos.yo()" />
           @if (miSecreto(); as s) {
@@ -114,32 +143,6 @@
                 </tbody>
               </table>
             </div>
-          </section>
-        } @else if (retos.meToca()) {
-          <section class="tarjeta">
-            <p class="consigna">{{ consigna() }}</p>
-            <app-diana [impactos]="impactos()" [interactiva]="true" [valorMinimo]="valorMinimo()" [triple]="triple()" (marcar)="marcar($event)" />
-            <div class="tanda">
-              @for (i of [0, 1, 2].slice(0, flechasPorTanda()); track i) {
-                <span class="flecha">{{ flechas()[i]?.valor ?? '·' }}</span>
-              }
-            </div>
-            <div class="botones">
-              <button type="button" (click)="teclear('M')" [disabled]="flechas().length >= flechasPorTanda()">{{ 'reto.fallo' | t }}</button>
-              <button type="button" (click)="deshacer()" [disabled]="!flechas().length">{{ 'reto.deshacer' | t }}</button>
-              <button type="button" class="principal" [disabled]="flechas().length !== flechasPorTanda() || retos.enviando()" (click)="enviar()">
-                {{ (retos.enviando() ? 'reto.enviando' : 'reto.enviarTanda') | t }}
-              </button>
-            </div>
-          </section>
-        } @else {
-          <section class="tarjeta centrado">
-            <p class="consigna">{{ consigna() }}</p>
-            @if (esperandoA(); as a) {
-              <p class="secundario">{{ retos.alicia() ? ('reto.aliciaTira' | t) : ('reto.esperando' | t: { nombres: a }) }}</p>
-            } @else if (p.faltanRespuestas.length) {
-              <p class="secundario">{{ 'reto.comprobando' | t }}</p>
-            }
           </section>
         }
 
