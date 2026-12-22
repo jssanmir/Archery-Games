@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el APK debug (el que se instala a mano desde GitHub) puede instalar su propia versión nueva.
+     La versión de Google Play no lleva este permiso: se actualiza con Google Play. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

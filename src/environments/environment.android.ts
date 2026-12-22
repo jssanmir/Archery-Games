@@ -9,5 +9,5 @@ export const environment = {
    * ID de Apple de la app en el App Store (número de App Store Connect → Información de la app).
    * Vacío: en iOS no se avisa de versiones nuevas.
    */
-  appStoreId: '',
+  appStoreId: '6850654651',
 };
