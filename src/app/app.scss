@@ -16,6 +16,7 @@
   color: var(--acento);
   text-decoration: none;
   margin-right: auto;
+  white-space: nowrap;
 }
 .usuario {
   color: var(--texto-2);
@@ -26,6 +27,7 @@
   max-width: 40vw;
 }
 .pendientes {
+  white-space: nowrap;
   font-size: 0.85rem;
 }
 .contenido {

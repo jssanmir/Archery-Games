@@ -9,7 +9,7 @@ Los pasos de alta (identificador, App Store Connect, secretos, TestFlight) está
 | `capturas-es-ES/`, `capturas-en-US/` | Capturas de **iPhone 6,9"** (1320 x 2868), 6 por idioma. Apple las reduce para los iPhone más pequeños |
 | Icono 1024 | Va dentro de la app (`ios/App/App/Assets.xcassets`), no se sube aparte |
 
-> La app solo está en español. Las fichas en otros idiomas describen el juego, pero la interfaz sigue en español.
+> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas son de la app en español.
 
 ## App Information
 

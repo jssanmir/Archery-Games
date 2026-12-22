@@ -3,7 +3,8 @@ import type { Almacen } from '../archerytrack/cola';
 import { Azar } from '../../motores/azar';
 import { type Juego, anillo, batalla, bot } from '../../motores';
 import { type ConfigReto, RESPUESTA, TANDA, leerSecreto, reconstruir, respuestaPendiente } from '../reto/partida-reto';
-import { ALICIA, DIFICULTAD, FRASES, MEDIA_SIN_HISTORIAL, REVANCHA, fraseAlicia, mediaDeValores, momentoAlicia, nivelAlicia, tandaAlicia } from './alicia';
+import { ESPANOL } from '../i18n/traductor';
+import { ALICIA, DIFICULTAD, MEDIA_SIN_HISTORIAL, REVANCHA, fraseAlicia, mediaDeValores, momentoAlicia, nivelAlicia, tandaAlicia } from './alicia';
 import { RetosLocales } from './retos-locales';
 
 function memoria(): Almacen {
@@ -140,7 +141,7 @@ describe('duelo contra Alicia en el móvil', () => {
     const { p, c } = jugar('CAZADOR', 5);
     const momento = momentoAlicia(p, { revancha: false });
     expect(momento).toBe(p.estado.ganador === ALICIA ? 'PIERDES' : 'GANAS');
-    expect(FRASES[momento]).toContain(fraseAlicia(p, { revancha: false }, c.semilla));
+    expect(ESPANOL.textos.alicia[momento]).toContain(fraseAlicia(ESPANOL.textos.alicia, p, { revancha: false }, c.semilla));
     const inicio = reconstruir(c, 2, []);
     expect(momentoAlicia(inicio, { revancha: false })).toBe('INICIO');
     expect(momentoAlicia(inicio, { revancha: true })).toBe('REVANCHA');

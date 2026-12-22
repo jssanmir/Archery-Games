@@ -2,87 +2,85 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { type Juego, type TipoDiana, JUEGOS, anillosImpresos } from '../../../motores';
+import { I18n } from '../../i18n/i18n.service';
+import { TPipe } from '../../i18n/t.pipe';
 import { duracionResumen } from '../../reglas/reglas';
 import type { ConfigReto } from '../../reto/partida-reto';
 import { RetoEnCurso } from '../../reto/reto.service';
 
 interface OpcionDiana {
   tipo: TipoDiana;
-  nombre: string;
   distancia: number;
 }
 
 const DIANAS: OpcionDiana[] = [
-  { tipo: 'COMPLETA_40', nombre: 'Sala · completa de 40 cm', distancia: 18 },
-  { tipo: 'TRIPLE_40', nombre: 'Sala · triple vertical (6 al 10)', distancia: 18 },
-  { tipo: 'COMPLETA_122', nombre: 'Aire libre · completa de 122 cm', distancia: 70 },
-  { tipo: 'REDUCIDA_80', nombre: 'Aire libre · reducida de 80 cm (5 al 10)', distancia: 50 },
+  { tipo: 'COMPLETA_40', distancia: 18 },
+  { tipo: 'TRIPLE_40', distancia: 18 },
+  { tipo: 'COMPLETA_122', distancia: 70 },
+  { tipo: 'REDUCIDA_80', distancia: 50 },
 ];
 
 @Component({
   selector: 'app-nuevo',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TPipe],
   template: `
     @if (info(); as j) {
       <section class="tarjeta">
-        <h1>{{ j.nombre }}</h1>
-        <p class="secundario">{{ j.descripcion }}</p>
-        <p class="pequeno">⏱️ Duración estimada: {{ duracion() }}. <a [routerLink]="['/reglas', j.juego]">Ver reglas</a></p>
+        <h1>{{ i18n.textos.juegos[j.juego].nombre }}</h1>
+        <p class="secundario">{{ i18n.textos.juegos[j.juego].descripcion }}</p>
+        <p class="pequeno">⏱️ {{ 'comun.duracionEstimada' | t: { duracion: duracion() } }} <a [routerLink]="['/reglas', j.juego]">{{ 'comun.verReglas' | t }}</a></p>
         <form class="formulario" (ngSubmit)="crear()">
           <label>
-            Diana
+            {{ 'nuevo.diana' | t }}
             <select name="diana" [ngModel]="diana()" (ngModelChange)="cambiarDiana($event)">
               @for (d of dianas; track d.tipo) {
-                <option [value]="d.tipo">{{ d.nombre }}</option>
+                <option [value]="d.tipo">{{ i18n.textos.nuevo.dianas[d.tipo] }}</option>
               }
             </select>
           </label>
           <label>
-            Distancia (m)
+            {{ 'nuevo.distancia' | t }}
             <input type="number" name="distancia" min="5" max="90" [(ngModel)]="distancia" />
           </label>
           @if (j.juego === 'ESCALERA') {
             <label>
-              Jugadores
+              {{ 'nuevo.jugadores' | t }}
               <select name="jugadores" [ngModel]="jugadoresEscalera()" (ngModelChange)="jugadoresEscalera.set($event)">
-                <option [ngValue]="2">1 contra 1</option>
-                <option [ngValue]="4">2 contra 2</option>
+                <option [ngValue]="2">{{ 'comun.unoContraUno' | t }}</option>
+                <option [ngValue]="4">{{ 'comun.dosContraDos' | t }}</option>
               </select>
             </label>
             <label>
-              Escalera
+              {{ 'nuevo.escalera' | t }}
               <select name="modo" [ngModel]="modoEscalera()" (ngModelChange)="modoEscalera.set($event)">
-                <option value="RAPIDO">Rápida: del 10 al 5</option>
-                <option value="LARGO">Larga: del 10 al 1</option>
+                <option value="RAPIDO">{{ 'nuevo.escaleraRapida' | t }}</option>
+                <option value="LARGO">{{ 'nuevo.escaleraLarga' | t }}</option>
               </select>
             </label>
           }
           @if (j.juego === 'CRICKET') {
             <label>
-              Límite de rondas (0 = sin límite)
+              {{ 'nuevo.limiteRondas' | t }}
               <input type="number" name="limite" min="0" max="99" [(ngModel)]="limiteRondas" />
             </label>
           }
           @if (j.juego === 'BATALLA_NAVAL' && !reducida()) {
             <label class="casilla">
               <input type="checkbox" name="amable" [(ngModel)]="dianaAmable" />
-              Diana amable: barcos solo del 5 al 10
+              {{ 'nuevo.dianaAmable' | t }}
             </label>
           }
-          <button type="submit" class="principal grande" [disabled]="creando()">{{ creando() ? 'Creando…' : 'Crear reto' }}</button>
+          <button type="submit" class="principal grande" [disabled]="creando()">{{ (creando() ? 'nuevo.creando' : 'nuevo.crear') | t }}</button>
           @if (contraAlicia()) {
-            <button type="button" class="grande" [disabled]="creando()" (click)="crear(true)">🏹 Jugar contra Alicia</button>
-            <p class="pequeno secundario">
-              ¿Sin nadie con quien jugar? Alicia, la rival virtual de ArcheryTrack, tira como tú en tus últimas tiradas con esta
-              diana, un poco mejor, y no se calla. Tú tiras en tu diana y ella en la suya.
-            </p>
+            <button type="button" class="grande" [disabled]="creando()" (click)="crear(true)">🏹 {{ 'nuevo.contraAlicia' | t }}</button>
+            <p class="pequeno secundario">{{ 'nuevo.contraAliciaAyuda' | t }}</p>
           }
         </form>
         @if (error(); as e) {
           <p class="error" role="alert">{{ e }}</p>
         }
       </section>
-      <a routerLink="/" class="boton enlace">Volver</a>
+      <a routerLink="/" class="boton enlace">{{ 'comun.volver' | t }}</a>
     }
   `,
   styles: `
@@ -99,6 +97,7 @@ const DIANAS: OpcionDiana[] = [
 })
 export class Nuevo {
   readonly juego = input.required<string>();
+  protected readonly i18n = inject(I18n);
   private readonly retos = inject(RetoEnCurso);
   private readonly router = inject(Router);
 
@@ -113,7 +112,7 @@ export class Nuevo {
   protected readonly jugadoresEscalera = signal(2);
   protected readonly duracion = computed(() => {
     const j = this.juego() as Juego;
-    return j === 'ESCALERA' ? duracionResumen(j, this.jugadoresEscalera(), this.modoEscalera()) : duracionResumen(j);
+    return j === 'ESCALERA' ? duracionResumen(this.i18n, j, this.jugadoresEscalera(), this.modoEscalera()) : duracionResumen(this.i18n, j);
   });
   /** Alicia juega los modos de 1 contra 1 (Escalera, solo si es 1 contra 1). */
   protected readonly contraAlicia = computed(() => {

@@ -11,7 +11,7 @@ Aquí está lo que se pega en la ficha.
 | `ficha/grafico-destacado-1024x500.png` | Gráfico destacado (1024 x 500) |
 | `ficha/capturas-es-ES/`, `ficha/capturas-en-US/` | Capturas de teléfono (1080 x 1920), 6 por idioma |
 
-> La app solo está en español. Las fichas en otros idiomas describen el juego, pero la interfaz sigue en español.
+> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas son de la app en español.
 
 ## Respuestas de los formularios (*Política > Contenido de la aplicación*)
 

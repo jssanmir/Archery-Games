@@ -3,6 +3,8 @@
  * `fetch` y el token) para poder probarla sin navegador.
  */
 
+import { ESPANOL, type Traductor } from '../i18n/traductor';
+
 export interface UsuarioArcheryTrack {
   id: number;
   nombre: string;
@@ -130,6 +132,8 @@ export class ArcheryTrackApi {
     private readonly base: string,
     private readonly fetchFn: Fetch,
     private readonly token: () => string | null,
+    /** Idioma de la app: ArcheryTrack contesta los errores en él. */
+    private readonly i18n: Pick<Traductor, 'idioma' | 't'> = ESPANOL,
   ) {}
 
   login(email: string, password: string, recordar = true): Promise<Autenticacion> {
@@ -231,7 +235,7 @@ export class ArcheryTrackApi {
   }
 
   private async peticion<T>(metodo: string, ruta: string, cuerpo?: unknown, conToken = true): Promise<T> {
-    const cabeceras: Record<string, string> = { Accept: 'application/json', 'Accept-Language': 'es' };
+    const cabeceras: Record<string, string> = { Accept: 'application/json', 'Accept-Language': this.i18n.idioma };
     if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
     const token = conToken ? this.token() : null;
     if (token) cabeceras['Authorization'] = `Bearer ${token}`;
@@ -243,20 +247,20 @@ export class ArcheryTrackApi {
         body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       });
     } catch {
-      throw new ErrorApi(0, 'Sin conexión con ArcheryTrack');
+      throw new ErrorApi(0, this.i18n.t('api.sinConexion'));
     }
     if (!respuesta.ok) {
-      throw new ErrorApi(respuesta.status, await mensajeDeError(respuesta));
+      throw new ErrorApi(respuesta.status, (await mensajeDeError(respuesta)) ?? this.i18n.t('api.error', { codigo: respuesta.status }));
     }
     return (await respuesta.json()) as T;
   }
 }
 
-async function mensajeDeError(r: Response): Promise<string> {
+async function mensajeDeError(r: Response): Promise<string | undefined> {
   try {
     const cuerpo = (await r.json()) as { mensaje?: string; message?: string; detail?: string };
-    return cuerpo.mensaje ?? cuerpo.detail ?? cuerpo.message ?? `Error ${r.status}`;
+    return cuerpo.mensaje ?? cuerpo.detail ?? cuerpo.message;
   } catch {
-    return `Error ${r.status}`;
+    return undefined;
   }
 }

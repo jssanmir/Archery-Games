@@ -7,6 +7,9 @@ import { Cuenta } from '../../archerytrack/cuenta.service';
 import { Google } from '../../archerytrack/google';
 import { GoogleNavegador } from '../../archerytrack/google-navegador';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
+import { I18n } from '../../i18n/i18n.service';
+import { SelectorIdioma } from '../../i18n/selector-idioma';
+import { TPipe } from '../../i18n/t.pipe';
 
 /** Clave de localStorage: el selector de Android falló una vez y se entra por el navegador. */
 const PREFERIR_NAVEGADOR = 'ag.googleNavegador';
@@ -29,7 +32,7 @@ function guardarPreferencia(clave: string, valor: string): void {
 
 @Component({
   selector: 'app-entrar',
-  imports: [FormsModule],
+  imports: [FormsModule, SelectorIdioma, TPipe],
   templateUrl: './entrar.html',
   styleUrl: './entrar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +43,7 @@ export class Entrar {
   private readonly googleNavegador = inject(GoogleNavegador);
   protected readonly sincronizacion = inject(Sincronizacion);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
   protected readonly web = environment.webArcheryTrack;
   protected email = '';
   protected password = '';
@@ -87,8 +91,8 @@ export class Entrar {
         .map((e) => (e instanceof Error ? e.message : String(e)).slice(0, 80))
         .join(' · ');
       const f = await this.google.firma();
-      this.firmaApp.set(f ? `Paquete ${f.paquete} · SHA-1 ${f.sha1}` : null);
-      throw new Error(`No se ha podido entrar con Google. Prueba de nuevo o entra con tu email. (${motivos})`);
+      this.firmaApp.set(f ? this.i18n.t('entrar.firma', { ...f }) : null);
+      throw new Error(this.i18n.t('entrar.errorGoogle', { motivos }));
     }
     if (!codigo) return false; // cerró el navegador sin entrar
     await this.cuenta.entrarConGoogleCodigo(codigo.codigo, codigo.verificador);
@@ -109,12 +113,12 @@ export class Entrar {
     } catch (e) {
       this.error.set(
         e instanceof ErrorApi && e.estado === 0
-          ? 'No hay conexión con ArcheryTrack. Prueba de nuevo en un momento.'
+          ? this.i18n.t('entrar.errorConexion')
           : con === 'email' && e instanceof ErrorApi && (e.estado === 401 || e.estado === 400)
-            ? 'Email o contraseña incorrectos.'
+            ? this.i18n.t('entrar.errorCredenciales')
             : e instanceof Error
               ? e.message
-              : 'No se ha podido entrar.',
+              : this.i18n.t('entrar.error'),
       );
     } finally {
       this.enviando.set(null);
