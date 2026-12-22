@@ -118,7 +118,12 @@ contra Alicia, la rival virtual de ArcheryTrack, sin nadie más:
   exacta en El Cazador y persigue los barcos que ha tocado en Batalla Naval (cada flecha se simula con un error
   gaussiano en anillos, como en el simulador).
 - Comenta la partida con su tono de siempre. El duelo vive en el móvil (no pasa por `/api/retos-juego`) y, al
-  terminar, tus flechas se guardan en tu historial de ArcheryTrack como cualquier reto.
+  terminar, tus flechas se guardan en tu historial de ArcheryTrack como cualquier reto. Se puede cancelar a medias.
+
+## Retos cancelados o sin completar
+
+Al cancelar un reto (antes de empezar) o un duelo contra Alicia, se elimina. Los que no se completan se borran
+tras 12 horas sin actividad, y el inicio deja de ofrecer «Volver al reto» si ya no existen.
 
 ## Reglas aclaradas (decididas el 21-12-2026)
 

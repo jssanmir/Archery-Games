@@ -33,7 +33,7 @@
         @if (soyCreador()) {
           <div class="botones">
             <button type="button" class="principal" [disabled]="faltan() > 0 || retos.enviando()" (click)="retos.empezar()">Empezar</button>
-            <button type="button" (click)="retos.cancelar()">Cancelar el reto</button>
+            <button type="button" [disabled]="retos.enviando()" (click)="cancelar()">Cancelar el reto</button>
           </div>
         } @else if (r.miOrden) {
           <p class="secundario">Empieza {{ r.creador }} cuando estéis todos.</p>
@@ -141,6 +141,12 @@
               <p class="secundario">Comprobando los impactos…</p>
             }
           </section>
+        }
+
+        @if (retos.alicia() && !ganador()) {
+          <div class="botones">
+            <button type="button" [disabled]="retos.enviando()" (click)="cancelar()">Cancelar el duelo</button>
+          </div>
         }
 
         <details class="tarjeta reglas">
