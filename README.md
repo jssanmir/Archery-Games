@@ -196,8 +196,8 @@ Para publicar en Google Play y App Store, mira [docs/publicar.md](docs/publicar.
   5. En Batalla Naval y Asesino, cada móvil contesta antes con su secreto (mensaje `RESPUESTA`): sus barcos,
      que sortea él mismo, o su anillo, que reparte ArcheryTrack. Así nadie ve el secreto de los demás.
   6. Al acabar, cada uno sube solo sus tandas de 3 (las flechas de desempate no) a ArcheryTrack.
-- `src/app/archerytrack/`, `componentes/diana/` y `actualizacion/` vienen de Archery Atack: cuenta (email o
-  Google), cola de partidas pendientes de subir, diana para marcar las flechas y aviso de versión nueva.
+- `src/app/archerytrack/`, `componentes/diana/` y `actualizacion/` vienen de Archery Atack: cuenta (email,
+  Google o Apple), cola de partidas pendientes de subir, diana para marcar las flechas y aviso de versión nueva.
 
 ### Idiomas
 

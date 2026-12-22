@@ -154,9 +154,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | tail -n 40
 
       # El archivo se compila sin firmar: firmar al archivar exige un perfil de desarrollo, y ese a su vez un
-      # iPhone registrado en la cuenta. Después se le pone una firma provisional y la firma de distribución
+      # iPhone registrado en la cuenta. Después se le pone una firma provisional con
+      # sus permisos (App.entitlements: Iniciar sesión con Apple), que sin ella se pierden, y la firma de distribución
       # (certificado gestionado por Apple y perfil de App Store, creados con la clave de la API) se pone al
-      # exportar. Esta app no tiene permisos especiales (entitlements).
+      # exportar.
       - name: Archivar y subir a App Store Connect (TestFlight)
         if: steps.clave.outputs.subir == 'si'
         working-directory: ios/App
@@ -173,7 +174,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$IOS_VERSION" CURRENT_PROJECT_VERSION="$IOS_BUILD" \
             CODE_SIGNING_ALLOWED=NO | tail -n 40
-          codesign --force --sign - "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          codesign --force --sign - --entitlements App/App.entitlements "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
           opciones() {
             cat <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
@@ -195,6 +196,9 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/Exportar.plist" -exportPath "$RUNNER_TEMP/export" \
             "${auth[@]}" | tail -n 20
           ls -lh "$RUNNER_TEMP"/export/*.ipa
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          permisos=$(codesign -d --entitlements :- "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null)
+          grep -q 'com.apple.developer.applesignin' <<< "$permisos" || { echo '::error::La app firmada no lleva «Iniciar sesión con Apple»: actívalo en el identificador com.archerytrack.games (docs/publicar.md)'; exit 1; }
           # 2) Subir a App Store Connect
           opciones upload > "$RUNNER_TEMP/Subir.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \

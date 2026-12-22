@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ErrorApi } from '../../archerytrack/api';
+import { Apple, type CredencialApple } from '../../archerytrack/apple';
 import { Cuenta } from '../../archerytrack/cuenta.service';
 import { Google } from '../../archerytrack/google';
 import { GoogleNavegador } from '../../archerytrack/google-navegador';
@@ -40,6 +41,7 @@ function guardarPreferencia(clave: string, valor: string): void {
 export class Entrar {
   protected readonly cuenta = inject(Cuenta);
   protected readonly google = inject(Google);
+  protected readonly apple = inject(Apple);
   private readonly googleNavegador = inject(GoogleNavegador);
   protected readonly sincronizacion = inject(Sincronizacion);
   private readonly router = inject(Router);
@@ -48,7 +50,7 @@ export class Entrar {
   protected email = '';
   protected password = '';
   /** Con qué está entrando ahora (null: con nada). */
-  protected readonly enviando = signal<'email' | 'google' | null>(null);
+  protected readonly enviando = signal<'email' | 'google' | 'apple' | null>(null);
   protected readonly error = signal<string | null>(null);
   /** Si falla Google: paquete y huella de la app instalada, para compararlos con Google Cloud. */
   protected readonly firmaApp = signal<string | null>(null);
@@ -79,6 +81,21 @@ export class Entrar {
     });
   }
 
+  protected async entrarConApple(): Promise<void> {
+    if (this.enviando()) return;
+    await this.intentar('apple', async () => {
+      let credencial: CredencialApple | null;
+      try {
+        credencial = await this.apple.credencial();
+      } catch {
+        throw new Error(this.i18n.t('entrar.errorApple'));
+      }
+      if (!credencial) return false; // cerró la hoja de Apple
+      await this.cuenta.entrarConApple(credencial);
+      return true;
+    });
+  }
+
   /** Entra con Google en el navegador. [fallo]: el error del selector de Android, si lo hubo. */
   private async entrarPorNavegador(fallo: unknown): Promise<boolean> {
     let codigo;
@@ -102,7 +119,7 @@ export class Entrar {
 
   /** Ya jugaba sin cuenta y ha venido a entrar: vuelve atrás sin entrar. */
 
-  private async intentar(con: 'email' | 'google', f: () => Promise<boolean | void>): Promise<void> {
+  private async intentar(con: 'email' | 'google' | 'apple', f: () => Promise<boolean | void>): Promise<void> {
     this.enviando.set(con);
     this.error.set(null);
     try {

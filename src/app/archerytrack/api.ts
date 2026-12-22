@@ -153,6 +153,14 @@ export class ArcheryTrackApi {
     return this.peticion('POST', '/api/auth/google/codigo', { codigo, verificador, rol: 'ARQUERO', recordar }, false);
   }
 
+  /**
+   * Entra con el ID token de Apple (en el iPhone). Si no hay cuenta de Apple vinculada ni con ese
+   * email, ArcheryTrack la crea (arquero) con el nombre que da Apple la primera vez.
+   */
+  apple(idToken: string, nombre: string | null, recordar = true): Promise<Autenticacion> {
+    return this.peticion('POST', '/api/auth/apple', { idToken, nombre: nombre?.slice(0, 100) ?? null, rol: 'ARQUERO', recordar }, false);
+  }
+
   /** Token nuevo antes de que caduque el actual. */
   renovar(): Promise<Autenticacion> {
     return this.peticion('POST', '/api/auth/renovar');

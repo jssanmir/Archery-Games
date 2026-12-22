@@ -1,13 +1,18 @@
-.boton-google {
+.boton-google,
+.boton-apple {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  /* Botón claro de la guía de marca de Sign in with Google */
+  /* Botón claro de las guías de marca de Sign in with Google y Sign in with Apple */
   background: #ffffff;
   color: #1f1f1f;
   border-color: #747775;
   font-weight: 600;
+}
+.boton-apple {
+  color: #000000;
+  border-color: #000000;
 }
 .aviso-local {
   border-left: 3px solid var(--acento);

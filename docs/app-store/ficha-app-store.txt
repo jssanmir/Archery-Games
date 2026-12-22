@@ -11,7 +11,7 @@ Retos de tiro con arco
 Cricket, Poker, Batalla Naval y más con tus flechas de verdad. Reta con un QR: cada arquero apunta en su móvil y el marcador se ve en todos.
 [claves] (97/100)
 tiro con arco,arco,arquero,diana,juegos,reto,flechas,recurvo,compuesto,ArcheryTrack,cricket,poker
-[descripcion] (1817/4000)
+[descripcion] (1829/4000)
 Convierte cualquier entreno de tiro con arco en un reto. Cada arquero tira en su diana de verdad y apunta sus flechas en su propio móvil: la app calcula el marcador para todos a la vez.
 
 RETA CON UN QR
@@ -38,7 +38,7 @@ UN ENTRENO QUE CUENTA
 • Suma a tu volumen de flechas sin tocar tus medias de competición.
 • Al terminar verás el resumen de todas las rondas.
 
-Necesitas una cuenta de ArcheryTrack (gratis). Entra con tu email.
+Necesitas una cuenta de ArcheryTrack (gratis). Entra con Apple o con tu email.
 </es-ES>
 
 <en-US> English (U.S.)
@@ -50,7 +50,7 @@ Archery games and challenges
 Cricket, Poker, Battleship and more with your real arrows. Challenge with a QR: each archer scores on their own phone and everyone sees the board.
 [claves] (92/100)
 archery,bow,archer,target,games,challenge,arrows,recurve,compound,ArcheryTrack,cricket,poker
-[descripcion] (1787/4000)
+[descripcion] (1796/4000)
 Turn any archery practice into a challenge. Every archer shoots at their own real target and records their arrows on their own phone: the app works out the score for everyone at once.
 
 CHALLENGE WITH A QR CODE
@@ -77,7 +77,7 @@ PRACTICE THAT COUNTS
 • It adds to your arrow count without changing your competition averages.
 • At the end you get a summary of every round.
 
-You need a (free) ArcheryTrack account. Sign in with your email.
+You need a (free) ArcheryTrack account. Sign in with Apple or your email.
 </en-US>
 
 <ca> Català
@@ -89,7 +89,7 @@ Reptes de tir amb arc
 Cricket, Pòquer, Batalla Naval i més amb les teves fletxes de debò. Repta amb un QR: cada arquer apunta al seu mòbil i tothom veu el marcador.
 [claves] (92/100)
 tir amb arc,arc,arquer,diana,jocs,repte,fletxes,recorbat,compost,ArcheryTrack,cricket,pòquer
-[descripcion] (1797/4000)
+[descripcion] (1809/4000)
 Converteix qualsevol entrenament de tir amb arc en un repte. Cada arquer tira a la seva diana de debò i apunta les fletxes al seu propi mòbil: l'app calcula el marcador per a tothom alhora.
 
 REPTA AMB UN QR
@@ -116,7 +116,7 @@ UN ENTRENAMENT QUE COMPTA
 • Suma al teu volum de fletxes sense tocar les mitjanes de competició.
 • En acabar veuràs el resum de totes les rondes.
 
-Necessites un compte d'ArcheryTrack (gratuït). Entra amb el teu email.
+Necessites un compte d'ArcheryTrack (gratuït). Entra amb Apple o amb el teu email.
 </ca>
 
 <fr-FR> Français
@@ -128,7 +128,7 @@ Défis de tir à l'arc
 Cricket, Poker, Bataille navale et plus avec tes vraies flèches. Défie avec un QR : chaque archer note sur son téléphone, tout le monde voit le score.
 [claves] (91/100)
 tir à l'arc,arc,archer,cible,jeux,défi,flèches,classique,poulies,ArcheryTrack,cricket,poker
-[descripcion] (1959/4000)
+[descripcion] (1968/4000)
 Transforme n'importe quel entraînement de tir à l'arc en défi. Chaque archer tire sur sa vraie cible et note ses flèches sur son propre téléphone : l'appli calcule le score pour tout le monde en même temps.
 
 DÉFIE AVEC UN QR CODE
@@ -155,7 +155,7 @@ UN ENTRAÎNEMENT QUI COMPTE
 • Elle s'ajoute à ton volume de flèches sans toucher à tes moyennes de compétition.
 • À la fin, tu vois le résumé de toutes les manches.
 
-Il faut un compte ArcheryTrack (gratuit). Connecte-toi avec ton e-mail.
+Il faut un compte ArcheryTrack (gratuit). Connecte-toi avec Apple ou ton e-mail.
 </fr-FR>
 
 <it-IT> Italiano
@@ -167,7 +167,7 @@ Sfide di tiro con l'arco
 Cricket, Poker, Battaglia navale e altro con le tue frecce vere. Sfida con un QR: ogni arciere segna sul suo telefono e tutti vedono il punteggio.
 [claves] (95/100)
 tiro con l'arco,arco,arciere,bersaglio,giochi,sfida,frecce,olimpico,compound,ArcheryTrack,poker
-[descripcion] (1896/4000)
+[descripcion] (1908/4000)
 Trasforma qualsiasi allenamento di tiro con l'arco in una sfida. Ogni arciere tira sul proprio bersaglio vero e segna le frecce sul proprio telefono: l'app calcola il punteggio per tutti nello stesso momento.
 
 SFIDA CON UN QR
@@ -194,7 +194,7 @@ UN ALLENAMENTO CHE CONTA
 • Si somma al tuo volume di frecce senza toccare le medie di gara.
 • Alla fine vedi il riepilogo di tutti i round.
 
-Serve un account ArcheryTrack (gratuito). Accedi con la tua email.
+Serve un account ArcheryTrack (gratuito). Accedi con Apple o con la tua email.
 </it-IT>
 
 <de-DE> Deutsch
@@ -206,7 +206,7 @@ Bogen-Duelle und Spiele
 Cricket, Poker, Schiffe versenken und mehr mit echten Pfeilen. Fordere per QR heraus: Jeder trägt auf seinem Handy ein, alle sehen den Spielstand.
 [claves] (95/100)
 Bogenschießen,Bogen,Schütze,Zielscheibe,Spiele,Duell,Pfeile,Recurve,Compound,ArcheryTrack,Poker
-[descripcion] (1969/4000)
+[descripcion] (1980/4000)
 Mach aus jedem Bogentraining eine Herausforderung. Alle schießen auf ihre echte Scheibe und tragen ihre Pfeile auf dem eigenen Handy ein: Die App berechnet den Spielstand für alle gleichzeitig.
 
 HERAUSFORDERN PER QR-CODE
@@ -233,7 +233,7 @@ TRAINING, DAS ZÄHLT
 • Es zählt zu deiner Pfeilmenge, ohne deine Wettkampfschnitte zu verändern.
 • Am Ende siehst du eine Übersicht aller Runden.
 
-Du brauchst ein (kostenloses) ArcheryTrack-Konto. Melde dich mit deiner E-Mail an.
+Du brauchst ein (kostenloses) ArcheryTrack-Konto. Melde dich mit Apple oder deiner E-Mail an.
 </de-DE>
 
 <ko-KR> 한국어
@@ -245,7 +245,7 @@ Archery Games: 양궁 대결
 진짜 화살로 즐기는 크리켓, 포커, 해전 게임. QR로 도전하세요. 각자 자기 휴대폰에 기록하고 모두가 점수판을 함께 봐요.
 [claves] (48/100)
 양궁,활,궁수,과녁,게임,대결,화살,리커브,컴파운드,ArcheryTrack,크리켓,포커
-[descripcion] (922/4000)
+[descripcion] (930/4000)
 어떤 양궁 연습이든 대결로 바꿔 보세요. 궁수마다 자기 진짜 과녁에 쏘고 자기 휴대폰에 화살을 기록하면, 앱이 모두의 점수를 한꺼번에 계산해요.
 
 QR 코드로 도전
@@ -272,5 +272,5 @@ QR 코드로 도전
 • 대회 평균에는 영향 없이 화살 수에 더해져요.
 • 끝나면 모든 라운드 요약을 볼 수 있어요.
 
-ArcheryTrack 계정(무료)이 필요해요. 이메일로 로그인하세요.
+ArcheryTrack 계정(무료)이 필요해요. Apple이나 이메일로 로그인하세요.
 </ko-KR>
