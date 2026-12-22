@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Capturas con titular a partir de las de la app (docs/tienda/capturas-app, sacadas con
-scripts/tienda/capturas.mjs). El icono y el gráfico destacado salen de scripts/tienda/arte.mjs.
+"""Capturas con titular a partir de las de la app (docs/tienda/capturas-app/<idioma>, sacadas
+con scripts/tienda/capturas.mjs). El icono y el gráfico destacado salen de scripts/tienda/arte.mjs.
 
 - docs/google-play/ficha/capturas-<idioma>/ (1080 x 1920) y docs/app-store/capturas-<idioma>/ (1320 x 2868),
-  con un titular arriba (textos en scripts/tienda/textos-capturas.json)
+  en JPEG (las dos tiendas lo admiten), con un titular arriba (textos en scripts/tienda/textos-capturas.json)
 
-    python3 scripts/tienda/arte.py          (necesita Pillow)
+    python3 scripts/tienda/arte.py          (necesita Pillow y las fuentes fonts-inter y fonts-noto-cjk)
 """
 import json
 from pathlib import Path
@@ -13,25 +13,45 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parents[2]
-FONDO = (16, 20, 16)
+FONDO = ((34, 84, 38), (7, 13, 7))  # centro y bordes, como el icono
 ACENTO = (124, 255, 79)
 
 CAPTURAS = RAIZ / 'docs/tienda/capturas-app'
 PLAY = RAIZ / 'docs/google-play/ficha'
 APPLE = RAIZ / 'docs/app-store'
-NEGRITA = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-NORMAL = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+NEGRITA = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf'
+COREANO = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+COREANO_CARA = 1  # la cara KR dentro del .ttc
 TEXTO = (236, 240, 232)
-GRIS = (160, 170, 160)
 
 
-def fuente(ruta: str, tam: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(ruta, tam)
+def fuente(texto: str, tam: int) -> ImageFont.FreeTypeFont:
+    if any('\uac00' <= c <= '\ud7a3' for c in texto):
+        return ImageFont.truetype(COREANO, tam, index=COREANO_CARA)
+    return ImageFont.truetype(NEGRITA, tam)
+
+
+def fondo(ancho: int, alto: int) -> Image.Image:
+    """Verde con luz detrás del titular, que se apaga hacia los bordes."""
+    # radial_gradient no llega a 255 en el centro de los lados: se estira para que ahí la luz ya sea 0
+    radial = Image.radial_gradient('L')
+    tope = radial.getpixel((128, 0))
+    luz = radial.point(lambda v: 255 - min(255, v * 255 // tope)).resize((ancho * 2, int(alto * 1.3)), Image.BICUBIC)
+    mascara = Image.new('L', (ancho, alto), 0)
+    mascara.paste(luz, (-ancho // 2, -int(alto * 0.5)))
+    return Image.composite(Image.new('RGB', (ancho, alto), FONDO[0]), Image.new('RGB', (ancho, alto), FONDO[1]), mascara)
 
 
 def partir(d: ImageDraw.ImageDraw, texto: str, f, ancho: int) -> list[str]:
+    """Parte el texto en líneas; con dos, busca que queden parecidas para no dejar una palabra suelta."""
+    palabras = texto.split()
+    if d.textlength(texto, font=f) > ancho:
+        cortes = [(' '.join(palabras[:i]), ' '.join(palabras[i:])) for i in range(1, len(palabras))]
+        mejor = min(cortes, key=lambda c: max(d.textlength(x, font=f) for x in c))
+        if max(d.textlength(x, font=f) for x in mejor) <= ancho:
+            return list(mejor)
     lineas, linea = [], ''
-    for palabra in texto.split():
+    for palabra in palabras:
         prueba = f'{linea} {palabra}'.strip()
         if d.textlength(prueba, font=f) <= ancho or not linea:
             linea = prueba
@@ -49,10 +69,10 @@ def centrado(d, y, lineas, f, ancho_img, color, interlinea):
 
 
 def marco(captura: Image.Image, titular: str, ancho: int, alto: int) -> Image.Image:
-    img = Image.new('RGB', (ancho, alto), FONDO)
+    img = fondo(ancho, alto)
     d = ImageDraw.Draw(img)
-    f = fuente(NEGRITA, int(ancho * 0.062))
-    lineas = partir(d, titular, f, int(ancho * 0.86))
+    f = fuente(titular, int(ancho * 0.07))
+    lineas = partir(d, titular, f, int(ancho * 0.9))
     interlinea = int(f.size * 1.25)
     arriba = int(alto * 0.045)
     fin = centrado(d, arriba, lineas, f, ancho, TEXTO, interlinea)
@@ -78,8 +98,8 @@ def capturas() -> None:
                                        (APPLE / f'capturas-{idioma}', (1320, 2868))):
             carpeta.mkdir(parents=True, exist_ok=True)
             for nombre, titular in titulares.items():
-                with Image.open(CAPTURAS / f'{nombre}.png') as cap:
-                    marco(cap, titular, ancho, alto).save(carpeta / f'{nombre}.png')
+                with Image.open(CAPTURAS / idioma.split('-')[0] / f'{nombre}.png') as cap:
+                    marco(cap, titular, ancho, alto).save(carpeta / f'{nombre}.jpg', quality=88)
             print(carpeta.relative_to(RAIZ), len(titulares))
 
 

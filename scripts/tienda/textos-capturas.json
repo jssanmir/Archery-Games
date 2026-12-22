@@ -14,5 +14,45 @@
     "4-poker": "Arrow Poker: your end is your hand",
     "5-cazador": "The Hunter: hit the exact total",
     "6-final": "Win the challenge and save it to ArcheryTrack"
+  },
+  "ca": {
+    "1-modos": "Sis jocs per reptar amb les teves fletxes de veritat",
+    "2-qr": "Repta amb un QR: cada arquer al seu mòbil",
+    "3-cricket": "Toca la diana on ha clavat cada fletxa",
+    "4-poker": "Pòquer de Fletxes: la teva tanda és la teva mà",
+    "5-cazador": "El Caçador: clava la suma exacta",
+    "6-final": "Guanya el repte i desa'l a ArcheryTrack"
+  },
+  "fr-FR": {
+    "1-modos": "Six jeux pour défier avec tes vraies flèches",
+    "2-qr": "Défie avec un QR : chaque archer sur son mobile",
+    "3-cricket": "Marque sur la cible chaque flèche plantée",
+    "4-poker": "Poker de flèches : ta volée est ta main",
+    "5-cazador": "Le Chasseur : vise la somme exacte",
+    "6-final": "Gagne le défi et garde-le dans ArcheryTrack"
+  },
+  "it-IT": {
+    "1-modos": "Sei giochi per sfidare con le tue frecce vere",
+    "2-qr": "Sfida con un QR: ogni arciere sul suo telefono",
+    "3-cricket": "Tocca il bersaglio dove è arrivata ogni freccia",
+    "4-poker": "Poker di frecce: la tua volée è la tua mano",
+    "5-cazador": "Il Cacciatore: centra la somma esatta",
+    "6-final": "Vinci la sfida e salvala su ArcheryTrack"
+  },
+  "de-DE": {
+    "1-modos": "Sechs Spiele für Duelle mit deinen echten Pfeilen",
+    "2-qr": "Per QR herausfordern: jeder am eigenen Handy",
+    "3-cricket": "Tippe auf die Scheibe, wo dein Pfeil steckt",
+    "4-poker": "Pfeil-Poker: deine Passe ist dein Blatt",
+    "5-cazador": "Der Jäger: triff die genaue Summe",
+    "6-final": "Gewinne und speichere das Duell in ArcheryTrack"
+  },
+  "ko-KR": {
+    "1-modos": "진짜 화살로 겨루는 여섯 가지 게임",
+    "2-qr": "QR로 도전: 각자 자기 휴대폰으로",
+    "3-cricket": "화살이 꽂힌 곳을 과녁에서 터치하세요",
+    "4-poker": "화살 포커: 이번 엔드가 바로 내 패입니다",
+    "5-cazador": "사냥꾼: 합계를 정확히 맞히세요",
+    "6-final": "도전에서 이기고 ArcheryTrack에 저장하세요"
   }
 }
