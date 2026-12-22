@@ -37,22 +37,21 @@ export interface ConfigPartida {
   modoEscalera?: escalera.ModoEscalera;
 }
 
+/** El nombre y la descripción de cada modo están en los diccionarios de la app (`src/app/i18n`). */
 export interface InfoJuego {
   juego: Juego;
-  nombre: string;
-  descripcion: string;
   jugadores: readonly number[];
   /** Cada móvil contesta a las tandas con su secreto antes de resolver la ronda. */
   conRespuestas: boolean;
 }
 
 export const JUEGOS: readonly InfoJuego[] = [
-  { juego: 'CRICKET', nombre: 'Cricket de Diana', descripcion: 'Abre y cierra los anillos del 5 al 10 y puntúa en los que el rival aún no ha cerrado.', jugadores: [2], conRespuestas: false },
-  { juego: 'BATALLA_NAVAL', nombre: 'Batalla Naval', descripcion: 'Encuentra y hunde los 3 barcos escondidos en los anillos del rival.', jugadores: [2], conRespuestas: true },
-  { juego: 'ESCALERA', nombre: 'Escalera Inteligente', descripcion: 'Baja del 10 al 1 (o al 5) con 3 flechas por escalón; la racha resta al rival.', jugadores: [2, 4], conRespuestas: false },
-  { juego: 'POKER', nombre: 'Poker de Flechas', descripcion: 'Cada tanda es una mano: trío, escalera, pareja o carta alta. Quita vida a los demás.', jugadores: [2, 3, 4], conRespuestas: false },
-  { juego: 'CAZADOR', nombre: 'El Cazador', descripcion: 'Suma exacta: clava el número objetivo de cada ronda sin pasarte.', jugadores: [2, 3, 4], conRespuestas: false },
-  { juego: 'ASESINO', nombre: 'Asesino', descripcion: 'Cada uno tiene un anillo secreto: acierta el de los demás y no el tuyo.', jugadores: [4], conRespuestas: true },
+  { juego: 'CRICKET', jugadores: [2], conRespuestas: false },
+  { juego: 'BATALLA_NAVAL', jugadores: [2], conRespuestas: true },
+  { juego: 'ESCALERA', jugadores: [2, 4], conRespuestas: false },
+  { juego: 'POKER', jugadores: [2, 3, 4], conRespuestas: false },
+  { juego: 'CAZADOR', jugadores: [2, 3, 4], conRespuestas: false },
+  { juego: 'ASESINO', jugadores: [4], conRespuestas: true },
 ];
 
 export function info(juego: Juego): InfoJuego {

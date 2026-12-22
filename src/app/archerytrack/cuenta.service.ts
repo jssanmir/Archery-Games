@@ -1,6 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { almacenLocal, leerJson } from '../almacen';
+import { I18n } from '../i18n/i18n.service';
 import { ArcheryTrackApi, type Autenticacion, ErrorApi } from './api';
 import { fetchDeLaPlataforma } from './fetch-nativo';
 
@@ -21,7 +22,7 @@ export class Cuenta {
   readonly invitado = signal(!this.auth() && this.almacenInvitado.leer() === 'si');
   /** Puede jugar: con cuenta o sin ella. */
   readonly puedeJugar = computed(() => !!this.usuario() || this.invitado());
-  readonly api = new ArcheryTrackApi(environment.apiUrl, fetchDeLaPlataforma(), () => this.auth()?.token ?? null);
+  readonly api = new ArcheryTrackApi(environment.apiUrl, fetchDeLaPlataforma(), () => this.auth()?.token ?? null, inject(I18n));
 
   async entrar(email: string, password: string): Promise<void> {
     this.guardar(await this.api.login(email.trim(), password, true));

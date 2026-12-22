@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { TPipe } from '../../i18n/t.pipe';
 import type { Posicion } from './geometria';
 import {
   DESVIACION_MAXIMA,
@@ -56,6 +57,7 @@ type Provisional = Posicion & { valor: string };
  */
 @Component({
   selector: 'app-diana',
+  imports: [TPipe],
   templateUrl: './diana.html',
   styleUrl: './diana.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

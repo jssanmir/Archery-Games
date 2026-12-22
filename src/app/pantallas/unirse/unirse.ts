@@ -2,32 +2,33 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LectorQr, hayCamara } from '../../componentes/lector-qr/lector-qr';
+import { TPipe } from '../../i18n/t.pipe';
 import { RetoEnCurso, normalizarCodigo } from '../../reto/reto.service';
 
 @Component({
   selector: 'app-unirse',
-  imports: [FormsModule, RouterLink, LectorQr],
+  imports: [FormsModule, RouterLink, LectorQr, TPipe],
   template: `
     <section class="tarjeta">
-      <h1>Unirme a un reto</h1>
+      <h1>{{ 'unirse.titulo' | t }}</h1>
       @if (escaner) {
-        <button type="button" class="principal grande" [disabled]="enviando()" (click)="leyendo.set(true)">📷 Escanear el QR</button>
-        <div class="separador" aria-hidden="true"><span>o escribe el código</span></div>
+        <button type="button" class="principal grande" [disabled]="enviando()" (click)="leyendo.set(true)">📷 {{ 'unirse.escanear' | t }}</button>
+        <div class="separador" aria-hidden="true"><span>{{ 'unirse.oEscribe' | t }}</span></div>
       }
       <form class="formulario" (ngSubmit)="unirse(codigo)">
         <label>
-          Código del reto
+          {{ 'unirse.codigo' | t }}
           <input name="codigo" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="ABC234" [(ngModel)]="codigo" />
         </label>
         <button type="submit" class="grande" [class.principal]="!escaner" [disabled]="enviando() || codigo.trim().length < 6">
-          {{ enviando() ? 'Uniéndome…' : 'Unirme' }}
+          {{ (enviando() ? 'unirse.uniendome' : 'unirse.unirme') | t }}
         </button>
       </form>
       @if (error(); as e) {
         <p class="error" role="alert">{{ e }}</p>
       }
     </section>
-    <a routerLink="/" class="boton enlace">Volver</a>
+    <a routerLink="/" class="boton enlace">{{ 'comun.volver' | t }}</a>
     @if (leyendo()) {
       <app-lector-qr (leido)="leido($event)" (cerrar)="leyendo.set(false)" />
     }

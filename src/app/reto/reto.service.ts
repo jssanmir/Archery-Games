@@ -5,6 +5,7 @@ import { type NivelAlicia, nivelAlicia } from '../alicia/alicia';
 import { RetosLocales } from '../alicia/retos-locales';
 import { Cuenta } from '../archerytrack/cuenta.service';
 import { Sincronizacion } from '../archerytrack/sincronizacion.service';
+import { I18n } from '../i18n/i18n.service';
 import { batalla } from '../../motores';
 import {
   type ConfigReto,
@@ -42,6 +43,7 @@ export const CADA_MS = 2500;
 @Injectable({ providedIn: 'root' })
 export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
+  private readonly i18n = inject(I18n);
   private readonly sincronizacion = inject(Sincronizacion);
   private readonly ultimo = almacenLocal('ag.reto');
   private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
@@ -102,7 +104,7 @@ export class RetoEnCurso {
     const perfil = await this.cuenta.api
       .rival({ disciplina: disciplinaDe(c), tipoDiana: c.diana, distancia: c.distancia, rival: 'ALICIA' })
       .catch(() => null);
-    const r = this.locales.crear(c, this.cuenta.usuario()?.nombre ?? 'Tú', nivelAlicia(perfil, this.locales.ganoUltimo()));
+    const r = this.locales.crear(c, this.cuenta.usuario()?.nombre ?? this.i18n.t('comun.tu'), nivelAlicia(perfil, this.locales.ganoUltimo()));
     this.poner(r, []);
     return r.codigo;
   }

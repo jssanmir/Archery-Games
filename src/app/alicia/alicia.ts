@@ -126,65 +126,8 @@ export type MomentoAlicia =
   | 'PIERDES'
   | 'DESEMPATE';
 
-export const FRASES: Record<MomentoAlicia, readonly string[]> = {
-  INICIO: [
-    'Alicia ya ha calentado. ¿Tú vienes a tirar o a mirar?',
-    '¿Otra vez tú? Vale, a ver si hoy das al papel.',
-    'Alicia ha venido a ganar. Tú, por lo visto, a participar.',
-    'Que empiece el espectáculo. Yo pongo los dieces y tú los aplausos.',
-    'Venga, empieza. Tengo cosas mejores que hacer que ganarte despacio.',
-    'Alicia ha afilado las puntas. Y la lengua.',
-  ],
-  REVANCHA: [
-    'La última vez me ganaste. Hoy no vengo a jugar, vengo a cobrármela.',
-    'Revancha. He estado entrenando mientras tú presumías.',
-    '¿Te acuerdas de cuando me ganaste? Disfruta el recuerdo, que hoy no se repite.',
-  ],
-  VAS_DELANTE: [
-    'Vas por delante. Qué raro… ¿seguro que lo has apuntado bien?',
-    'Me llevas ventaja. No te acostumbres.',
-    'Vas ganando. Estoy calentando, no te emociones.',
-    'Te dejo soñar un rato, que es gratis.',
-  ],
-  TE_ALCANZA: [
-    'Aún mandas tú, pero ¿notas mi aliento en la nuca?',
-    'Se te está acabando el chollo. Tic, tac.',
-    '¿Oyes eso? Soy yo, acercándome.',
-  ],
-  IGUALADOS: [
-    'Igualados. Esto se pone interesante… para mí.',
-    'Empatados. Es lo más cerca que vas a estar de ganarme.',
-    'Ni para ti ni para mí. No te acostumbres a verme tan cerca.',
-  ],
-  VA_DELANTE: [
-    'Voy por delante. ¿Quieres que tire con los ojos cerrados?',
-    'La diana no se mueve, por si te lo preguntabas.',
-    'Te voy ganando y ni me estoy esforzando.',
-    '¿Seguro que el visor está bien puesto?',
-    '¿Has probado a apuntar al amarillo?',
-  ],
-  REMONTAS: [
-    'Vale, te acercas. Que no se te suba: aún voy delante.',
-    'Remontando, ¿eh? A ver cuánto te dura.',
-    'Hasta tú tienes un buen día de vez en cuando.',
-  ],
-  DESEMPATE: [
-    'Desempate. Una flecha. Sin excusas.',
-    'Todo a una flecha. Me encanta verte sudar.',
-  ],
-  GANAS: [
-    'Vale, me has ganado. No pienso repetirlo, pero hoy has tirado de verdad.',
-    'Me has ganado. Disfrútalo y vuelve mañana a demostrar que no fue suerte.',
-    'Hoy has tirado mejor de lo que esperaba. Te odio un poco, pero bien hecho.',
-    'Victoria tuya. La próxima vengo con revancha.',
-  ],
-  PIERDES: [
-    'Te he ganado, sí. Pero estás más cerca de lo que crees.',
-    'Hoy gano yo. Mañana entrena y quítame la sonrisa.',
-    'He ganado. Pero cada tanda que tiras te acerca a ganarme. Vuelve.',
-    'Gano yo. Pero he tenido que esforzarme, y eso ya es un cumplido.',
-  ],
-};
+/** Variantes de cada frase en el idioma de la app (`alicia` en los diccionarios). */
+export type FrasesAlicia = Record<MomentoAlicia, readonly string[]>;
 
 /** En qué momento de la partida está Alicia, según el marcador antes y después de la última ronda. */
 export function momentoAlicia(p: PartidaReto, nivel: Pick<NivelAlicia, 'revancha'>): MomentoAlicia {
@@ -201,8 +144,8 @@ export function momentoAlicia(p: PartidaReto, nivel: Pick<NivelAlicia, 'revancha
 }
 
 /** La frase de Alicia en este momento: una variante distinta según la partida y la ronda. */
-export function fraseAlicia(p: PartidaReto, nivel: Pick<NivelAlicia, 'revancha'>, semilla: number): string {
+export function fraseAlicia(todas: FrasesAlicia, p: PartidaReto, nivel: Pick<NivelAlicia, 'revancha'>, semilla: number): string {
   const momento = momentoAlicia(p, nivel);
-  const frases = FRASES[momento];
+  const frases = todas[momento];
   return frases[((semilla >>> 0) + p.pasos.length * 7) % frases.length] as string;
 }

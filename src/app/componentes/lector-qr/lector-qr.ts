@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, output, signal, viewChild } from '@angular/core';
 import jsQR from 'jsqr';
+import { TPipe } from '../../i18n/t.pipe';
+import type { Clave } from '../../i18n/traductor';
 
 /** Hay cámara que la web pueda usar (navegador, Android e iPhone con el permiso de la app). */
 export function hayCamara(): boolean {
@@ -12,12 +14,13 @@ export function hayCamara(): boolean {
  */
 @Component({
   selector: 'app-lector-qr',
+  imports: [TPipe],
   template: `
     <div class="lector">
       <video #video playsinline muted></video>
       <div class="marco" aria-hidden="true"></div>
-      <p class="texto">{{ error() ?? 'Apunta al QR del otro móvil' }}</p>
-      <button type="button" class="grande" (click)="cerrar.emit()">Cancelar</button>
+      <p class="texto">{{ error() ?? 'unirse.apunta' | t }}</p>
+      <button type="button" class="grande" (click)="cerrar.emit()">{{ 'comun.cancelar' | t }}</button>
     </div>
   `,
   styles: `
@@ -65,7 +68,7 @@ export function hayCamara(): boolean {
 export class LectorQr {
   readonly leido = output<string>();
   readonly cerrar = output<void>();
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<Clave | null>(null);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private flujo: MediaStream | null = null;
   private activo = true;
@@ -79,7 +82,7 @@ export class LectorQr {
     try {
       this.flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
     } catch {
-      this.error.set('No se puede usar la cámara. Dale permiso en los ajustes o escribe el código.');
+      this.error.set('unirse.sinCamara');
       return;
     }
     if (!this.activo) return this.parar();

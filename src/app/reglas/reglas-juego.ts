@@ -1,54 +1,57 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { Juego } from '../../motores';
-import { GENERALES, NIVELES, REGLAS } from './reglas';
+import { I18n } from '../i18n/i18n.service';
+import { TPipe } from '../i18n/t.pipe';
+import { DURACIONES, etiquetaDuracion } from './reglas';
 
 /** Las reglas de un modo y su duración estimada. */
 @Component({
   selector: 'app-reglas-juego',
+  imports: [TPipe],
   template: `
     @if (reglas(); as r) {
       <p class="objetivo">{{ r.objetivo }}</p>
-      <h3>Preparación</h3>
+      <h3>{{ 'reglas.preparacion' | t }}</h3>
       <ul>
         @for (l of r.preparacion; track $index) {
           <li>{{ l }}</li>
         }
       </ul>
-      <h3>Cada ronda</h3>
+      <h3>{{ 'reglas.ronda' | t }}</h3>
       <ul>
         @for (l of r.ronda; track $index) {
           <li>{{ l }}</li>
         }
       </ul>
-      <h3>Quién gana</h3>
+      <h3>{{ 'reglas.victoria' | t }}</h3>
       <ul>
         @for (l of r.victoria; track $index) {
           <li>{{ l }}</li>
         }
       </ul>
-      <h3>Casos especiales</h3>
+      <h3>{{ 'reglas.aclaraciones' | t }}</h3>
       <ul>
         @for (l of r.aclaraciones; track $index) {
           <li>{{ l }}</li>
         }
-        @for (l of generales; track $index) {
+        @for (l of i18n.textos.reglas.generales; track $index) {
           <li>{{ l }}</li>
         }
       </ul>
-      <h3>Duración estimada</h3>
-      <p class="secundario pequeno">Rondas de 3 flechas: lo normal y, entre paréntesis, hasta dónde llegan 9 de cada 10 partidas.</p>
+      <h3>{{ 'reglas.duracion' | t }}</h3>
+      <p class="secundario pequeno">{{ 'reglas.duracionAyuda' | t }}</p>
       <div class="tabla">
         <table>
           <thead>
             <tr>
               <th scope="col"></th>
-              @for (n of niveles; track n) {
+              @for (n of i18n.textos.reglas.niveles; track n) {
                 <th scope="col">{{ n }}</th>
               }
             </tr>
           </thead>
           <tbody>
-            @for (f of r.duracion; track f.etiqueta) {
+            @for (f of duraciones(); track f.etiqueta) {
               <tr>
                 <th scope="row">{{ f.etiqueta }}</th>
                 @for (n of f.niveles; track $index) {
@@ -106,7 +109,9 @@ import { GENERALES, NIVELES, REGLAS } from './reglas';
 })
 export class ReglasJuego {
   readonly juego = input.required<string>();
-  protected readonly reglas = computed(() => REGLAS[this.juego() as Juego] ?? null);
-  protected readonly niveles = NIVELES;
-  protected readonly generales = GENERALES;
+  protected readonly i18n = inject(I18n);
+  protected readonly reglas = computed(() => (this.juego() in DURACIONES ? this.i18n.textos.reglas[this.juego() as Juego] : null));
+  protected readonly duraciones = computed(() =>
+    DURACIONES[this.juego() as Juego].map((f) => ({ etiqueta: etiquetaDuracion(this.i18n, this.juego() as Juego, f), niveles: f.niveles })),
+  );
 }
