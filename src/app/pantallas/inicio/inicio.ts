@@ -30,6 +30,7 @@ import { RetoEnCurso } from '../../reto/reto.service';
         <li>
           <div class="tarjeta modo">
             <a class="retar" [routerLink]="['/nuevo', j.juego]">
+              <img class="grafico" [src]="grafico(j.juego)" alt="" width="1080" height="420" />
               <strong>{{ i18n.textos.juegos[j.juego].nombre }}</strong>
               <span class="secundario pequeno">{{ i18n.textos.juegos[j.juego].descripcion }}</span>
               <span class="pequeno jugadores">{{ jugadores(j.jugadores) }} · {{ duracion(j.juego) }}</span>
@@ -53,6 +54,13 @@ import { RetoEnCurso } from '../../reto/reto.service';
     .modo {
       display: grid;
       gap: 6px;
+      overflow: hidden;
+    }
+    .grafico {
+      display: block;
+      width: calc(100% + 32px);
+      height: auto;
+      margin: -16px -16px 8px;
     }
     .retar {
       display: grid;
@@ -72,6 +80,11 @@ export class Inicio {
   /** Apple y Google piden poder iniciar el borrado de la cuenta desde la app. */
   protected readonly eliminarCuenta = `${environment.webArcheryTrack}/eliminar-cuenta`;
   protected readonly pendiente = inject(RetoEnCurso).ultimoCodigo();
+
+  /** Gráfico de la tarjeta (public/modos, dibujado en scripts/modos). */
+  protected grafico(j: Juego): string {
+    return `modos/${j.toLowerCase().replace('_', '-')}.webp`;
+  }
 
   protected duracion(j: Juego): string {
     return duracionResumen(this.i18n, j);
