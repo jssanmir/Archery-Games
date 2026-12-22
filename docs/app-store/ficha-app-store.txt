@@ -4,7 +4,7 @@
 
 <es-ES> Español (España)
 [nombre] (28/30)
-Archery Games: retos de tiro
+Archery Games: retos de arco
 [subtitulo] (22/30)
 Retos de tiro con arco
 [promocional] (140/170)
