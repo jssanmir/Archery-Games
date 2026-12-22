@@ -30,8 +30,8 @@ Diferencias con Zombie Horde:
 - **Google por el navegador** vuelve a la app con el prefijo de `state` `ag.` (ya en ArcheryTrack).
 - **«Continuar con Google»** solo en Android, como en Zombie Horde. En iPhone Apple exigiría también «Iniciar
   sesión con Apple».
-- El aviso de versión nueva en iPhone necesita el Apple ID de la app en `appStoreId`
-  (`src/environments/environment*.ts`). Hoy está vacío.
+- El aviso de versión nueva en iPhone usa el Apple ID de la app, `6850654651` (`appStoreId` en
+  `src/environments/environment*.ts`): compara con la versión publicada y abre su ficha del App Store.
 
 ## Material de las fichas
 
