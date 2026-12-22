@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { type Juego, type Valor, anillosImpresos, esValor } from '../../../motores';
@@ -166,7 +166,9 @@ export class RetoPantalla {
 
   constructor() {
     effect(() => {
-      void this.retos.abrir(this.codigo());
+      // Solo al cambiar de código: si dependiera del reto, cada cambio (también cancelarlo) lo volvería a abrir
+      const codigo = this.codigo();
+      untracked(() => void this.retos.abrir(codigo));
     });
     // El QR lleva solo el código: el otro móvil lo lee con la app
     effect(() => {
@@ -199,10 +201,9 @@ export class RetoPantalla {
     this.flechas.update((l) => l.slice(0, -1));
   }
 
-  /** Deja el duelo contra Alicia a medias: no se guarda ni cuenta para la revancha. */
-  protected async abandonar(): Promise<void> {
-    await this.retos.cancelar();
-    await this.router.navigate(['/']);
+  /** Elimina el reto sin empezar o el duelo a medias contra Alicia (no se guarda ni cuenta para la revancha). */
+  protected async cancelar(): Promise<void> {
+    if (await this.retos.cancelar()) await this.router.navigate(['/']);
   }
 
   protected async enviar(): Promise<void> {

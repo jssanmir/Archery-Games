@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type Juego, JUEGOS } from '../../../motores';
 import { duracionResumen } from '../../reglas/reglas';
@@ -12,7 +12,7 @@ import { RetoEnCurso } from '../../reto/reto.service';
   selector: 'app-inicio',
   imports: [RouterLink, SelectorIdioma, TPipe],
   template: `
-    @if (pendiente; as c) {
+    @if (pendiente(); as c) {
       <section class="tarjeta aviso">
         <p>{{ 'inicio.retoAbierto' | t }}</p>
         <a class="boton principal grande" [routerLink]="['/reto', c]">{{ 'inicio.volverAlReto' | t: { codigo: c } }}</a>
@@ -79,7 +79,12 @@ export class Inicio {
   protected readonly juegos = JUEGOS;
   /** Apple y Google piden poder iniciar el borrado de la cuenta desde la app. */
   protected readonly eliminarCuenta = `${environment.webArcheryTrack}/eliminar-cuenta`;
-  protected readonly pendiente = inject(RetoEnCurso).ultimoCodigo();
+  private readonly retos = inject(RetoEnCurso);
+  protected readonly pendiente = signal(this.retos.ultimoCodigo());
+
+  constructor() {
+    void this.retos.comprobarUltimo().then((c) => this.pendiente.set(c));
+  }
 
   /** Gráfico de la tarjeta (public/modos, dibujado en scripts/modos). */
   protected grafico(j: Juego): string {
