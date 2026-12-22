@@ -1,6 +1,9 @@
-import { Capacitor } from '@capacitor/core';
 import { AppUpdate, AppUpdateAvailability, AppUpdateResultCode } from '@capawesome/capacitor-app-update';
+import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { environment } from '../../environments/environment';
+import { tiendaGithub } from './tienda-github';
 import type { InfoTienda, ResultadoActualizar, Tienda } from './actualizacion';
 
 /** Google Play In-App Updates (plugin @capawesome/capacitor-app-update). Solo en la app Android. */
@@ -49,9 +52,39 @@ export const sinTienda: Tienda = {
   abrirFicha: async () => undefined,
 };
 
+/** Plugin nativo de la app Android (InstaladorPlugin.java). */
+const Instalador = registerPlugin<{
+  origen(): Promise<{ instalador: string | null }>;
+  instalar(o: { url: string }): Promise<void>;
+}>('Instalador');
+
+/** APK instalado a mano: versiones de GitHub, descarga e instalación desde la app. */
+export const tiendaApk: Tienda = tiendaGithub({
+  async versionInstalada() {
+    const n = Number((await App.getInfo()).build);
+    return Number.isFinite(n) ? n : null;
+  },
+  instalar: (url) => Instalador.instalar({ url }),
+  abrir: (url) => Browser.open({ url }),
+});
+
+/** En Android: Google Play si se instaló desde Play; si no (APK de GitHub), las versiones de GitHub. */
+export const tiendaAndroid: Tienda = (() => {
+  let elegida: Promise<Tienda> | null = null;
+  const elegir = () =>
+    (elegida ??= Instalador.origen()
+      .then(({ instalador }) => (instalador === 'com.android.vending' ? tiendaPlay : tiendaApk))
+      .catch(() => tiendaPlay));
+  return {
+    info: async () => (await elegir()).info(),
+    actualizarDentro: async () => (await elegir()).actualizarDentro(),
+    abrirFicha: async () => (await elegir()).abrirFicha(),
+  };
+})();
+
 export function tiendaDeLaPlataforma(): Tienda {
   const plataforma = Capacitor.getPlatform();
-  if (plataforma === 'android') return tiendaPlay;
+  if (plataforma === 'android') return tiendaAndroid;
   if (plataforma === 'ios' && environment.appStoreId) return tiendaApple(environment.appStoreId);
   return sinTienda;
 }

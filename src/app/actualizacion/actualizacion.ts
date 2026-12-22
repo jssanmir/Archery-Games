@@ -2,7 +2,7 @@ import type { Almacen } from '../archerytrack/cola';
 
 /**
  * Aviso de versión nueva. La lógica no depende de Capacitor ni de Angular para poder probarla:
- * la tienda (Google Play In-App Updates en Android) llega como una `Tienda`.
+ * la tienda (Google Play In-App Updates, o GitHub si el APK se instaló a mano) llega como una `Tienda`.
  */
 
 /** Lo que dice la tienda de la versión instalada. */
@@ -17,7 +17,8 @@ export interface InfoTienda {
   inmediataPermitida: boolean;
 }
 
-export type ResultadoActualizar = 'aceptada' | 'cancelada' | 'fallo';
+/** `permiso`: Android aún no deja a la app instalar; el jugador lo permite y vuelve a pulsar Actualizar. */
+export type ResultadoActualizar = 'aceptada' | 'cancelada' | 'permiso' | 'fallo';
 
 export interface Tienda {
   /** null si no se puede saber (sin Play Store, instalada a mano, sin red…). */

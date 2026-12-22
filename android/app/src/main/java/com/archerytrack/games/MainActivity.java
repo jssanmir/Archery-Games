@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Los plugins propios de la app se registran antes de que Capacitor arranque el puente
         registerPlugin(FirmaPlugin.class);
+        registerPlugin(InstaladorPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

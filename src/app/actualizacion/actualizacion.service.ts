@@ -3,11 +3,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { almacenLocal } from '../almacen';
-import { AvisoActualizacion } from './actualizacion';
+import { AvisoActualizacion, type ResultadoActualizar } from './actualizacion';
 import { tiendaDeLaPlataforma } from './tienda-play';
 
 /**
- * Comprueba en Google Play si hay versión nueva al abrir la app y al volver a ella, y la ofrece.
+ * Comprueba si hay versión nueva al abrir la app y al volver a ella, y la ofrece: en Google Play si se
+ * instaló desde ahí y, si se instaló el APK a mano, en las versiones publicadas en GitHub.
  * Durante una partida no interrumpe: el aviso espera a que se salga de la pantalla de partida.
  */
 @Injectable({ providedIn: 'root' })
@@ -25,7 +26,7 @@ export class Actualizacion {
     ),
     { initialValue: this.router.url },
   );
-  private readonly enPartida = computed(() => this.url().startsWith('/partida'));
+  private readonly enPartida = computed(() => this.url().startsWith('/reto'));
 
   /** Mostrar el aviso ahora. */
   readonly preguntar = computed(() => this.disponible() !== null && !this.enPartida());
@@ -46,12 +47,14 @@ export class Actualizacion {
 
   async actualizar(): Promise<void> {
     this.actualizando.set(true);
+    let r: ResultadoActualizar = 'fallo';
     try {
-      await this.aviso.actualizar();
+      r = await this.aviso.actualizar();
     } finally {
       this.actualizando.set(false);
-      // Aceptada: Google Play reinicia la app. Cancelada o abierta la ficha: no insistir ahora.
-      this.disponible.set(null);
+      // Aceptada: el sistema instala y reinicia la app. Cancelada o abierta la ficha: no insistir ahora.
+      // Falta el permiso de instalar: el aviso sigue para volver a pulsar Actualizar al permitirlo.
+      if (r !== 'permiso') this.disponible.set(null);
     }
   }
 
