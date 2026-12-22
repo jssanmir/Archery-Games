@@ -16,6 +16,8 @@ const PREFIJO = 'AL';
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** Duelos que se guardan como mucho en el móvil (los más recientes). */
 const MAXIMO = 5;
+/** Un duelo sin terminar que nadie toca en este tiempo se borra, como los retos de ArcheryTrack. */
+const CADUCIDAD_MS = 12 * 3600 * 1000;
 
 interface DueloGuardado {
   reto: Reto;
@@ -99,13 +101,20 @@ export class RetosLocales {
     return m;
   }
 
-  /** Termina el duelo y apunta si lo ganó el arquero, para la revancha del siguiente. */
+  /**
+   * Termina el duelo y apunta si lo ganó el arquero, para la revancha del siguiente. Uno a medias se cancela:
+   * se borra del móvil.
+   */
   terminar(codigo: string): Reto {
     const d = this.buscar(codigo);
     if (d.reto.estado === 'EN_JUEGO') {
       const p = reconstruir(d.reto.config as ConfigReto, 2, d.mensajes);
-      if (p.estado.fase === 'TERMINADA') this.ultimo.escribir(JSON.stringify({ gano: p.estado.ganador === 0 } satisfies UltimoDuelo));
-      d.reto = { ...d.reto, estado: p.estado.fase === 'TERMINADA' ? 'TERMINADO' : 'CANCELADO' };
+      if (p.estado.fase !== 'TERMINADA') {
+        this.borrar(codigo);
+        return { ...d.reto, estado: 'CANCELADO', mensajes: d.mensajes };
+      }
+      this.ultimo.escribir(JSON.stringify({ gano: p.estado.ganador === 0 } satisfies UltimoDuelo));
+      d.reto = { ...d.reto, estado: 'TERMINADO' };
       this.guardar(codigo, d);
     }
     return this.ver(codigo);
@@ -147,7 +156,16 @@ export class RetosLocales {
   }
 
   private todos(): Record<string, DueloGuardado> {
-    return leerJson<Record<string, DueloGuardado>>(this.almacen) ?? {};
+    const limite = this.ahora().getTime() - CADUCIDAD_MS;
+    const guardados = Object.entries(leerJson<Record<string, DueloGuardado>>(this.almacen) ?? {});
+    return Object.fromEntries(
+      guardados.filter(([, d]) => d.reto.estado === 'TERMINADO' || (d.reto.estado === 'EN_JUEGO' && Date.parse(d.reto.actualizado) >= limite)),
+    );
+  }
+
+  private borrar(codigo: string): void {
+    const { [codigo]: _, ...resto } = this.todos();
+    this.almacen.escribir(JSON.stringify(resto));
   }
 
   private guardar(codigo: string, d: DueloGuardado): void {

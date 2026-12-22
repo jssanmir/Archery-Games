@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Idiomas de la app (src/app/i18n/idiomas.ts): desde Android 13 se puede elegir en los ajustes del sistema -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="es" />
+    <locale android:name="en" />
+    <locale android:name="ca" />
+    <locale android:name="fr" />
+    <locale android:name="it" />
+    <locale android:name="de" />
+    <locale android:name="ko" />
+</locale-config>

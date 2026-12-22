@@ -4,10 +4,11 @@ import { AvisoActualizacionComponente } from './actualizacion/aviso-actualizacio
 import { Actualizacion } from './actualizacion/actualizacion.service';
 import { Cuenta } from './archerytrack/cuenta.service';
 import { Sincronizacion } from './archerytrack/sincronizacion.service';
+import { TPipe } from './i18n/t.pipe';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, AvisoActualizacionComponente],
+  imports: [RouterOutlet, RouterLink, AvisoActualizacionComponente, TPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

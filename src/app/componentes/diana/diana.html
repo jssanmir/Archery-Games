@@ -5,7 +5,7 @@
   [class.interactiva]="interactiva()"
   [attr.viewBox]="viewBox()"
   role="img"
-  [attr.aria-label]="interactiva() ? 'Diana: toca donde entró la flecha' : 'Diana con las flechas de la entrada'"
+  [attr.aria-label]="(interactiva() ? 'diana.interactiva' : 'diana.fija') | t"
   (pointerdown)="empezar($event)"
   (pointermove)="mover($event)"
   (pointerup)="soltar()"

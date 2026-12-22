@@ -2,10 +2,10 @@
   <a routerLink="/" class="marca"><span aria-hidden="true">🏹🎯</span> Archery Games</a>
   @if (cuenta.usuario(); as u) {
     @if (sincronizacion.mias().length; as n) {
-      <span class="pendientes" title="Partidas pendientes de guardar en ArcheryTrack">⏳ {{ n }}</span>
+      <span class="pendientes" [title]="'comun.pendientes' | t">⏳ {{ n }}</span>
     }
     <span class="usuario">{{ u.nombre }}</span>
-    <button type="button" class="enlace" (click)="salir()">Salir</button>
+    <button type="button" class="enlace" (click)="salir()">{{ 'comun.salir' | t }}</button>
   }
 </header>
 <main class="contenido">

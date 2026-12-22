@@ -5,6 +5,7 @@ import { type NivelAlicia, nivelAlicia } from '../alicia/alicia';
 import { RetosLocales } from '../alicia/retos-locales';
 import { Cuenta } from '../archerytrack/cuenta.service';
 import { Sincronizacion } from '../archerytrack/sincronizacion.service';
+import { I18n } from '../i18n/i18n.service';
 import { batalla } from '../../motores';
 import {
   type ConfigReto,
@@ -42,6 +43,7 @@ export const CADA_MS = 2500;
 @Injectable({ providedIn: 'root' })
 export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
+  private readonly i18n = inject(I18n);
   private readonly sincronizacion = inject(Sincronizacion);
   private readonly ultimo = almacenLocal('ag.reto');
   private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
@@ -54,6 +56,8 @@ export class RetoEnCurso {
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private creadaEn = new Date().toISOString();
   private subida = false;
+  /** Código que se está siguiendo en pantalla; null al salir (lo que llegue después se descarta). */
+  private siguiendo: string | null = null;
 
   readonly config = computed(() => (this.reto()?.config ?? null) as ConfigReto | null);
   /** Mi índice en el motor (desde 0). */
@@ -102,7 +106,7 @@ export class RetoEnCurso {
     const perfil = await this.cuenta.api
       .rival({ disciplina: disciplinaDe(c), tipoDiana: c.diana, distancia: c.distancia, rival: 'ALICIA' })
       .catch(() => null);
-    const r = this.locales.crear(c, this.cuenta.usuario()?.nombre ?? 'Tú', nivelAlicia(perfil, this.locales.ganoUltimo()));
+    const r = this.locales.crear(c, this.cuenta.usuario()?.nombre ?? this.i18n.t('comun.tu'), nivelAlicia(perfil, this.locales.ganoUltimo()));
     this.poner(r, []);
     return r.codigo;
   }
@@ -119,9 +123,8 @@ export class RetoEnCurso {
     if (this.reto()?.codigo !== codigo) {
       this.reto.set(null);
       this.mensajes.set([]);
-      this.subida = false;
-      this.creadaEn = new Date().toISOString();
     }
+    this.siguiendo = codigo;
     this.ultimo.escribir(codigo);
     await this.refrescar(codigo);
   }
@@ -129,6 +132,25 @@ export class RetoEnCurso {
   cerrar(): void {
     if (this.temporizador) clearTimeout(this.temporizador);
     this.temporizador = null;
+    this.siguiendo = null;
+  }
+
+  /**
+   * El reto que quedó abierto en este móvil, si sigue vivo: olvida los que se cancelaron, caducaron o ya no
+   * existen. Sin conexión no se sabe, y se conserva.
+   */
+  async comprobarUltimo(): Promise<string | null> {
+    const codigo = this.ultimoCodigo();
+    if (!codigo) return null;
+    let vivo = true;
+    try {
+      const { estado } = await this.servidor(codigo).verReto(codigo);
+      vivo = estado !== 'CANCELADO' && estado !== 'CADUCADO';
+    } catch (e) {
+      vivo = !noExiste(e);
+    }
+    if (!vivo) this.olvidar(codigo);
+    return this.ultimoCodigo();
   }
 
   async empezar(): Promise<void> {
@@ -138,12 +160,29 @@ export class RetoEnCurso {
     await this.alDia();
   }
 
-  /** Cancela un reto que aún no ha empezado (solo su creador). */
-  async cancelar(): Promise<void> {
+  /**
+   * Cancela y elimina un reto que aún no ha empezado (solo su creador) o un duelo a medias contra Alicia.
+   * Devuelve false si no se pudo (sin conexión): el reto sigue abierto y se puede volver a intentar.
+   */
+  async cancelar(): Promise<boolean> {
     const r = this.reto();
-    if (!r) return;
-    await this.accion(async () => this.poner(await this.servidor(r.codigo).terminarReto(r.codigo), this.mensajes()));
-    this.ultimo.escribir('');
+    if (!r) return false;
+    let hecho = false;
+    await this.accion(async () => {
+      try {
+        this.poner(await this.servidor(r.codigo).terminarReto(r.codigo), this.mensajes());
+      } catch (e) {
+        if (!noExiste(e)) throw e;
+        this.poner({ ...r, estado: 'CANCELADO' }, this.mensajes());
+      }
+      // Si justo antes se unió el último jugador, la partida ya había empezado y no se cancela
+      hecho = this.reto()?.estado === 'CANCELADO';
+    });
+    if (hecho) {
+      this.cerrar();
+      this.olvidar(r.codigo);
+    }
+    return hecho;
   }
 
   async enviarTanda(flechas: FlechaReto[]): Promise<void> {
@@ -162,13 +201,25 @@ export class RetoEnCurso {
     try {
       const desde = this.mensajes().at(-1)?.id ?? 0;
       const r = await this.servidor(codigo).verReto(codigo, desde);
+      if (this.siguiendo !== codigo) return;
       this.poner(r, [...this.mensajes(), ...r.mensajes]);
       this.error.set(null);
       await this.alDia();
+      // Ya no está abierto (y si se jugó, alDia ha dejado la partida lista para subir)
+      if (r.estado !== 'ESPERANDO' && r.estado !== 'EN_JUEGO') this.olvidar(codigo);
     } catch (e) {
+      if (this.siguiendo !== codigo) return;
+      if (noExiste(e)) {
+        // Quien lo creó lo canceló o caducó: ya no está en ArcheryTrack
+        this.olvidar(codigo);
+        const r = this.reto();
+        if (r) this.reto.set({ ...r, estado: 'CANCELADO' });
+        else this.error.set(this.i18n.t('reto.noExiste'));
+        return;
+      }
       this.error.set(e instanceof Error ? e.message : String(e));
-      if (e instanceof ErrorApi && e.estado === 404) return;
     }
+    if (this.siguiendo !== codigo) return;
     const estado = this.reto()?.estado;
     if (estado === 'ESPERANDO' || estado === 'EN_JUEGO') {
       this.temporizador = setTimeout(() => void this.refrescar(codigo), CADA_MS);
@@ -207,8 +258,13 @@ export class RetoEnCurso {
         cuerpoSincronizar({ codigo: r.codigo, config: c, orden, partida: p, creadaEn: this.creadaEn, ahora: new Date() }, true),
       );
       void this.sincronizacion.procesar();
-      this.ultimo.escribir('');
+      this.olvidar(r.codigo);
     }
+  }
+
+  /** Deja de ofrecer «Volver al reto» para este código. */
+  private olvidar(codigo: string): void {
+    if (this.ultimoCodigo() === codigo) this.ultimo.escribir('');
   }
 
   private servidor(codigo: string): ServidorRetos {
@@ -216,6 +272,11 @@ export class RetoEnCurso {
   }
 
   private poner(r: Reto, mensajes: MensajeReto[]): void {
+    if (this.reto()?.codigo !== r.codigo) {
+      // Otra partida: la anterior ya subió la suya
+      this.subida = false;
+      this.creadaEn = new Date().toISOString();
+    }
     this.reto.set(r);
     this.mensajes.set(sinRepetir(mensajes));
   }
@@ -235,6 +296,11 @@ export class RetoEnCurso {
       this.enviando.set(false);
     }
   }
+}
+
+/** El reto ya no está (se canceló, caducó o el móvil ya no guarda ese duelo). */
+function noExiste(e: unknown): boolean {
+  return e instanceof ErrorApi && e.estado === 404;
 }
 
 function sinRepetir(m: MensajeReto[]): MensajeReto[] {

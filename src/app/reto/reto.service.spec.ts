@@ -1,0 +1,151 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ErrorApi, type EstadoReto, type Reto } from '../archerytrack/api';
+import { Cuenta } from '../archerytrack/cuenta.service';
+import { Inicio } from '../pantallas/inicio/inicio';
+import { RetoPantalla } from '../pantallas/reto/reto';
+import type { ConfigReto } from './partida-reto';
+import { RetoEnCurso } from './reto.service';
+
+const config: ConfigReto = { juego: 'POKER', diana: 'COMPLETA_40', distancia: 18, semilla: 3 };
+
+const reto = (estado: EstadoReto, codigo = 'ABC234'): Reto => ({
+  codigo,
+  juego: 'POKER',
+  estado,
+  config,
+  minJugadores: 2,
+  maxJugadores: 2,
+  creador: 'Ana',
+  jugadores: [{ orden: 1, nombre: 'Ana', usuarioId: 1, yo: true }],
+  miOrden: 1,
+  miSecreto: null,
+  mensajes: [],
+  actualizado: '2026-12-22T10:00:00Z',
+});
+
+const api = { crearReto: vi.fn(), verReto: vi.fn(), terminarReto: vi.fn(), rival: vi.fn(), sincronizar: vi.fn() };
+const noEncontrado = () => new ErrorApi(404, 'Reto no encontrado');
+
+/** Deja terminar las promesas y los efectos pendientes. */
+async function asentar(): Promise<void> {
+  for (let i = 0; i < 5; i++) {
+    await new Promise((r) => setTimeout(r));
+    TestBed.tick();
+  }
+}
+
+describe('cancelar y olvidar retos', () => {
+  let retos: RetoEnCurso;
+
+  beforeEach(() => {
+    localStorage.clear();
+    Object.values(api).forEach((f) => f.mockReset());
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '**', children: [] }]), { provide: Cuenta, useValue: { api, usuario: () => ({ id: 1, nombre: 'Ana' }) } }],
+    });
+    retos = TestBed.inject(RetoEnCurso);
+  });
+  afterEach(() => retos.cerrar());
+
+  async function pantalla(codigo: string): Promise<HTMLElement> {
+    const f = TestBed.createComponent(RetoPantalla);
+    f.componentRef.setInput('codigo', codigo);
+    f.autoDetectChanges();
+    await asentar();
+    return f.nativeElement as HTMLElement;
+  }
+
+  const pulsar = (e: HTMLElement, texto: string) =>
+    [...e.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto)?.click();
+
+  it('al cancelar en la pantalla del reto, el inicio ya no lo ofrece', async () => {
+    api.crearReto.mockResolvedValue(reto('ESPERANDO'));
+    api.verReto.mockResolvedValue(reto('ESPERANDO'));
+    api.terminarReto.mockResolvedValue(reto('CANCELADO'));
+    const e = await pantalla(await retos.crear(config));
+    expect(retos.ultimoCodigo()).toBe('ABC234');
+    pulsar(e, 'Cancelar el reto');
+    await asentar();
+    expect(api.terminarReto).toHaveBeenCalledWith('ABC234');
+    expect(retos.ultimoCodigo()).toBeNull();
+  });
+
+  it('un duelo a medias contra Alicia se cancela y se borra del móvil', async () => {
+    api.rival.mockRejectedValue(new ErrorApi(0, 'Sin conexión'));
+    const e = await pantalla(await retos.crearContraAlicia(config));
+    expect(retos.alicia()).not.toBeNull();
+    pulsar(e, 'Cancelar el duelo');
+    await asentar();
+    expect(retos.ultimoCodigo()).toBeNull();
+    expect(localStorage.getItem('ag.alicia.duelos')).toBe('{}');
+  });
+
+  it('dos partidas seguidas: se suben las dos y ninguna queda abierta', async () => {
+    api.rival.mockRejectedValue(new ErrorApi(0, 'Sin conexión'));
+    api.sincronizar.mockRejectedValue(new ErrorApi(0, 'Sin conexión'));
+    for (let n = 1; n <= 2; n++) {
+      const codigo = await retos.crearContraAlicia(config);
+      await retos.abrir(codigo);
+      for (let i = 0; i < 100 && retos.meToca(); i++) {
+        const flecha = { valor: 'X' as const, distancia: null };
+        await retos.enviarTanda(retos.partida()?.estado.fase === 'DESEMPATE' ? [flecha] : [flecha, flecha, flecha]);
+        // La tanda de Alicia llega al volver a preguntar
+        await retos.abrir(codigo);
+      }
+      expect(retos.partida()?.estado.fase).toBe('TERMINADA');
+      expect(retos.ultimoCodigo()).toBeNull();
+      expect(JSON.parse(localStorage.getItem('ag.pendientes') ?? '[]')).toHaveLength(n);
+    }
+  });
+
+  it('sin conexión el reto no se da por cancelado', async () => {
+    api.verReto.mockResolvedValue(reto('ESPERANDO'));
+    api.terminarReto.mockRejectedValue(new ErrorApi(0, 'Sin conexión'));
+    await retos.abrir('ABC234');
+    expect(await retos.cancelar()).toBe(false);
+    expect(retos.ultimoCodigo()).toBe('ABC234');
+    expect(retos.error()).toBe('Sin conexión');
+  });
+
+  it('a los demás jugadores les sale como cancelado cuando su creador lo elimina', async () => {
+    api.verReto.mockResolvedValueOnce(reto('ESPERANDO')).mockRejectedValue(noEncontrado());
+    await retos.abrir('ABC234');
+    await retos.abrir('ABC234');
+    expect(retos.reto()?.estado).toBe('CANCELADO');
+    expect(retos.ultimoCodigo()).toBeNull();
+  });
+
+  it('una respuesta que llega después de cancelar no lo revive', async () => {
+    api.verReto.mockResolvedValueOnce(reto('ESPERANDO'));
+    api.terminarReto.mockResolvedValue(reto('CANCELADO'));
+    await retos.abrir('ABC234');
+    let responder = (_: Reto) => {};
+    api.verReto.mockReturnValueOnce(new Promise<Reto>((r) => (responder = r)));
+    const tardia = retos.abrir('ABC234');
+    expect(await retos.cancelar()).toBe(true);
+    responder(reto('ESPERANDO'));
+    await tardia;
+    expect(retos.reto()?.estado).toBe('CANCELADO');
+    expect(retos.ultimoCodigo()).toBeNull();
+  });
+
+  for (const [caso, respuesta, queda] of [
+    ['borrado', () => Promise.reject(noEncontrado()), false],
+    ['caducado', () => Promise.resolve(reto('CADUCADO')), false],
+    ['cancelado', () => Promise.resolve(reto('CANCELADO')), false],
+    ['en juego', () => Promise.resolve(reto('EN_JUEGO')), true],
+    ['sin conexión', () => Promise.reject(new ErrorApi(0, 'Sin conexión')), true],
+  ] as const) {
+    it(`el inicio ${queda ? 'ofrece' : 'olvida'} un reto ${caso}`, async () => {
+      localStorage.setItem('ag.reto', 'ABC234');
+      api.verReto.mockImplementation(respuesta);
+      const f = TestBed.createComponent(Inicio);
+      f.autoDetectChanges();
+      await asentar();
+      expect((f.nativeElement as HTMLElement).textContent?.includes('Tienes un reto abierto')).toBe(queda);
+      expect(retos.ultimoCodigo()).toBe(queda ? 'ABC234' : null);
+    });
+  }
+});

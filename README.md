@@ -118,7 +118,12 @@ contra Alicia, la rival virtual de ArcheryTrack, sin nadie más:
   exacta en El Cazador y persigue los barcos que ha tocado en Batalla Naval (cada flecha se simula con un error
   gaussiano en anillos, como en el simulador).
 - Comenta la partida con su tono de siempre. El duelo vive en el móvil (no pasa por `/api/retos-juego`) y, al
-  terminar, tus flechas se guardan en tu historial de ArcheryTrack como cualquier reto.
+  terminar, tus flechas se guardan en tu historial de ArcheryTrack como cualquier reto. Se puede cancelar a medias.
+
+## Retos cancelados o sin completar
+
+Al cancelar un reto (antes de empezar) o un duelo contra Alicia, se elimina. Los que no se completan se borran
+tras 12 horas sin actividad, y el inicio deja de ofrecer «Volver al reto» si ya no existen.
 
 ## Reglas aclaradas (decididas el 21-12-2026)
 
@@ -194,6 +199,18 @@ Para publicar en Google Play y App Store, mira [docs/publicar.md](docs/publicar.
 - `src/app/archerytrack/`, `componentes/diana/` y `actualizacion/` vienen de Archery Atack: cuenta (email o
   Google), cola de partidas pendientes de subir, diana para marcar las flechas y aviso de versión nueva.
 
+### Idiomas
+
+La app está en español, inglés, catalán, francés, italiano, alemán y coreano, los mismos idiomas que las fichas de
+las tiendas. Usa el del móvil (inglés si no lo tiene) hasta que se elige otro al pie de la pantalla de inicio o de entrar.
+
+- Los textos están en `src/app/i18n/`, un fichero por idioma. `es.ts` es el de referencia y los demás tienen las mismas
+  claves: si falta una, no compila. Los tests comprueban además que coinciden los `{parámetros}` y los plurales.
+- Un texto nuevo se añade a los 7 ficheros y se usa con `{{ 'reto.empezar' | t }}` en plantillas o
+  `i18n.t('reto.empezar')` en código. No se escriben textos directamente en las pantallas.
+- Los pasos para añadir otro idioma están en `src/app/i18n/idiomas.ts`.
+- ArcheryTrack contesta los errores en el idioma de la app (cabecera `Accept-Language`).
+
 ### Duración de las partidas (simulador)
 
 `npm run simular -- --partidas 500` simula partidas en diana completa de 122 cm. Cada arquero apunta al
@@ -217,7 +234,7 @@ anillo que le conviene y falla con un error gaussiano: σ = 2,4 anillos para pri
 | Asesino a 4 | 3 / 5 / 11 | 3 / 5 / 11 | 3 / 5 / 7 | 3 / 4 / 10 |
 
 La app enseña estas duraciones (mediana y percentil 90) en las reglas de cada modo
-(`src/app/reglas/reglas.ts`). Si cambian las reglas de un motor, vuelve a simular y actualízalas.
+(`src/app/reglas/reglas.ts`; los textos, en `src/app/i18n`). Si cambian las reglas de un motor, vuelve a simular y actualízalas.
 
 Lo que se ve:
 

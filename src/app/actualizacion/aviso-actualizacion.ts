@@ -1,24 +1,24 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TPipe } from '../i18n/t.pipe';
 import { Actualizacion } from './actualizacion.service';
 
 /** Ventana «Hay una versión nueva. ¿Actualizar?» encima de cualquier pantalla menos la partida. */
 @Component({
   selector: 'app-aviso-actualizacion',
+  imports: [TPipe],
   template: `
     @if (actualizacion.preguntar()) {
       <div class="fondo">
         <section class="aviso" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto">
           <div class="icono" aria-hidden="true">🏹✨</div>
-          <h2 id="aviso-titulo">¡Hay una versión nueva!</h2>
-          <p id="aviso-texto">
-            Archery Games tiene mejoras listas para ti. ¿Quieres actualizar ahora? Tu partida y tus partidas pendientes se guardan.
-          </p>
+          <h2 id="aviso-titulo">{{ 'actualizacion.titulo' | t }}</h2>
+          <p id="aviso-texto">{{ 'actualizacion.texto' | t }}</p>
           <div class="botones">
             <button type="button" class="secundario" (click)="actualizacion.masTarde()" [disabled]="actualizacion.actualizando()">
-              Más tarde
+              {{ 'actualizacion.masTarde' | t }}
             </button>
             <button type="button" class="primario" (click)="actualizacion.actualizar()" [disabled]="actualizacion.actualizando()">
-              {{ actualizacion.actualizando() ? 'Abriendo…' : 'Actualizar' }}
+              {{ (actualizacion.actualizando() ? 'actualizacion.abriendo' : 'actualizacion.actualizar') | t }}
             </button>
           </div>
         </section>

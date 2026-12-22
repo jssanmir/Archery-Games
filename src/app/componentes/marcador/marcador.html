@@ -21,13 +21,13 @@
       <tfoot>
         <tr>
           <td class="puntos" [class.yo]="yo() === 0">{{ e.puntos[0] }}</td>
-          <th scope="row" class="anillo pequeno">puntos</th>
+          <th scope="row" class="anillo pequeno">{{ 'marcador.etiquetaPuntos' | t }}</th>
           <td class="puntos" [class.yo]="yo() === 1">{{ e.puntos[1] }}</td>
         </tr>
       </tfoot>
     </table>
     @if (e.limiteRondas) {
-      <p class="pequeno secundario centrado">Ronda {{ e.ronda > e.limiteRondas ? e.limiteRondas : e.ronda }} de {{ e.limiteRondas }}</p>
+      <p class="pequeno secundario centrado">{{ 'marcador.rondaDe' | t: { n: e.ronda > e.limiteRondas ? e.limiteRondas : e.ronda, max: e.limiteRondas } }}</p>
     }
   }
   @case ('POKER') {
@@ -46,7 +46,7 @@
   @case ('CAZADOR') {
     @if (e.fase !== 'TERMINADA') {
       <div class="objetivo">
-        <span class="pequeno secundario">Objetivo de la ronda</span>
+        <span class="pequeno secundario">{{ 'marcador.objetivoRonda' | t }}</span>
         <strong>{{ e.objetivo }}</strong>
       </div>
     }
@@ -55,7 +55,7 @@
         <li [class.yo]="yo() === j" [class.eliminado]="e.porVidas && e.marcador[j]! <= 0">
           <span class="nombre">{{ nombre(j) }}</span>
           @if (e.porVidas) {
-            <span class="corazones" [attr.aria-label]="e.marcador[j] + ' vidas'">{{ vidas(e.marcador[j]!) }}</span>
+            <span class="corazones" [attr.aria-label]="'marcador.vidas' | t: { n: e.marcador[j]! }">{{ vidas(e.marcador[j]!) }}</span>
           } @else {
             <span class="barra" role="meter" [attr.aria-valuenow]="e.marcador[j]" aria-valuemin="0" [attr.aria-valuemax]="puntosParaGanar">
               <span class="relleno puntos" [style.width.%]="porcentaje(e.marcador[j]!, puntosParaGanar)"></span>

@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
-import { type Juego, type Valor, JUEGOS, anillosImpresos, esValor } from '../../../motores';
+import { type Juego, type Valor, anillosImpresos, esValor } from '../../../motores';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
 import { Diana, type Impacto } from '../../componentes/diana/diana';
 import { Marcador } from '../../componentes/marcador/marcador';
 import { environment } from '../../../environments/environment';
 import type { Posicion } from '../../componentes/diana/geometria';
+import { I18n } from '../../i18n/i18n.service';
+import { TPipe } from '../../i18n/t.pipe';
 import { ReglasJuego } from '../../reglas/reglas-juego';
 import { duracionResumen } from '../../reglas/reglas';
 import { consigna, describirEvento } from '../../reto/marcador';
@@ -19,11 +21,15 @@ function suma(t: readonly { valor: string }[]): number {
   return t.reduce((s, f) => s + (f.valor === 'X' ? 10 : f.valor === 'M' ? 0 : Number(f.valor)), 0);
 }
 
-const DISPARO = { AGUA: '💧 agua', TOCADO: '💥 tocado', HUNDIDO: '🔥 hundido' } as const;
+const DISPARO = {
+  AGUA: { icono: '💧', texto: 'reto.agua' },
+  TOCADO: { icono: '💥', texto: 'reto.tocado' },
+  HUNDIDO: { icono: '🔥', texto: 'reto.hundido' },
+} as const;
 
 @Component({
   selector: 'app-reto',
-  imports: [RouterLink, Diana, ReglasJuego, Marcador],
+  imports: [RouterLink, Diana, ReglasJuego, Marcador, TPipe],
   templateUrl: './reto.html',
   styleUrl: './reto.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +39,7 @@ export class RetoPantalla {
   protected readonly retos = inject(RetoEnCurso);
   private readonly sincronizacion = inject(Sincronizacion);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
 
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
@@ -41,13 +48,16 @@ export class RetoPantalla {
   /** Flechas de la tanda que estoy apuntando. */
   protected readonly flechas = signal<FlechaReto[]>([]);
 
-  protected readonly info = computed(() => JUEGOS.find((j) => j.juego === this.reto()?.juego) ?? null);
+  protected readonly nombreJuego = computed(() => {
+    const juego = this.reto()?.juego ?? '';
+    return this.i18n.textos.juegos[juego as Juego]?.nombre ?? juego;
+  });
   protected readonly duracion = computed(() => {
     const r = this.reto();
     const c = this.retos.config();
     if (!r || !c) return '';
     const jugadores = r.minJugadores === r.maxJugadores ? r.minJugadores : r.estado === 'ESPERANDO' ? undefined : r.jugadores.length;
-    return duracionResumen(r.juego as Juego, jugadores, c.modoEscalera);
+    return duracionResumen(this.i18n, r.juego as Juego, jugadores, c.modoEscalera);
   });
   protected readonly soyCreador = computed(() => this.reto()?.miOrden === 1);
   protected readonly faltan = computed(() => {
@@ -57,7 +67,7 @@ export class RetoPantalla {
   protected readonly consigna = computed(() => {
     const p = this.partida();
     const yo = this.retos.yo();
-    return p && yo !== null ? consigna(p.estado, yo) : '';
+    return p && yo !== null ? consigna(this.i18n, p.estado, yo) : '';
   });
   protected readonly flechasPorTanda = computed(() => (this.partida()?.estado.fase === 'DESEMPATE' ? 1 : 3));
   protected readonly valorMinimo = computed(() => Math.min(...anillosImpresos(this.retos.config()?.diana ?? 'COMPLETA_40')));
@@ -70,7 +80,7 @@ export class RetoPantalla {
     if (!p) return '';
     const n = this.retos.nombres();
     const yo = this.retos.yo();
-    const otros = p.faltanTandas.filter((j) => j !== yo).map((j) => n[j] ?? `Jugador ${j + 1}`);
+    const otros = p.faltanTandas.filter((j) => j !== yo).map((j) => n[j] ?? this.i18n.t('comun.jugador', { n: j + 1 }));
     return otros.join(', ');
   });
   /** Lo que pasó en la última ronda resuelta. */
@@ -84,10 +94,10 @@ export class RetoPantalla {
     const tandas = ultimo.tandas.flatMap((t, j) => {
       if (!t) return [];
       const d = disparos?.[j];
-      const flechas = t.map((f, k) => (d?.[k] ? `${f.valor} ${DISPARO[d[k]]}` : f.valor)).join(d ? ', ' : ' ');
+      const flechas = t.map((f, k) => (d?.[k] ? `${f.valor} ${DISPARO[d[k]].icono} ${this.i18n.t(DISPARO[d[k]].texto)}` : f.valor)).join(d ? ', ' : ' ');
       return [`${n[j] ?? j + 1}: ${flechas}`];
     });
-    const eventos = ultimo.eventos.map((e) => describirEvento(e, n)).filter((x): x is string => !!x);
+    const eventos = ultimo.eventos.map((e) => describirEvento(this.i18n, e, n)).filter((x): x is string => !!x);
     return [...tandas, ...eventos];
   });
   /** Lo que dice Alicia en un duelo contra ella, según cómo va la partida. */
@@ -95,7 +105,7 @@ export class RetoPantalla {
     const p = this.partida();
     const nivel = this.retos.alicia();
     const c = this.retos.config();
-    return p && nivel && c ? fraseAlicia(p, nivel, c.semilla) : null;
+    return p && nivel && c ? fraseAlicia(this.i18n.textos.alicia, p, nivel, c.semilla) : null;
   });
 
   protected readonly ganador = computed(() => {
@@ -105,19 +115,19 @@ export class RetoPantalla {
     const e = p.estado;
     if (e.juego === 'ESCALERA' && e.jugadores === 4) {
       const eq = e.equipos.find((x) => x.includes(e.ganador as number)) ?? [];
-      return eq.map((j) => n[j]).join(' y ');
+      return this.i18n.lista(eq.map((j) => n[j] ?? ''), 'y');
     }
-    return n[e.ganador as number] ?? `Jugador ${(e.ganador as number) + 1}`;
+    return n[e.ganador as number] ?? this.i18n.t('comun.jugador', { n: (e.ganador as number) + 1 });
   });
   /** Mis barcos (Batalla Naval) o mi anillo (Asesino). */
   protected readonly miSecreto = computed(() => {
     const r = this.reto();
     const s = r?.miSecreto;
     if (s == null) return null;
-    if (r?.juego === 'ASESINO') return `Tu anillo secreto: el ${String(s)}`;
+    if (r?.juego === 'ASESINO') return this.i18n.t('reto.tuAnillo', { anillo: String(s) });
     if (r?.juego === 'BATALLA_NAVAL') {
       const barcos = (s as { barcos?: { anillo: number; tamano: number }[] }).barcos ?? [];
-      return 'Tus barcos: ' + barcos.map((b) => `${b.anillo} (${b.tamano})`).join(', ');
+      return this.i18n.t('reto.tusBarcos', { barcos: barcos.map((b) => `${b.anillo} (${b.tamano})`).join(', ') });
     }
     return null;
   });
@@ -148,15 +158,17 @@ export class RetoPantalla {
     const r = this.reto();
     if (!r?.miOrden) return null;
     const id = clienteId(r.codigo, r.miOrden);
-    if (this.sincronizacion.subidas()[id]) return 'Partida guardada en tu historial de ArcheryTrack.';
+    if (this.sincronizacion.subidas()[id]) return this.i18n.t('reto.guardada');
     const p = this.sincronizacion.pendientes().find((x) => x.clienteId === id);
-    if (p) return p.error ? `Pendiente de guardar en ArcheryTrack: ${p.error}` : 'Guardando en ArcheryTrack…';
+    if (p) return p.error ? this.i18n.t('reto.pendiente', { error: p.error }) : this.i18n.t('reto.guardando');
     return null;
   });
 
   constructor() {
     effect(() => {
-      void this.retos.abrir(this.codigo());
+      // Solo al cambiar de código: si dependiera del reto, cada cambio (también cancelarlo) lo volvería a abrir
+      const codigo = this.codigo();
+      untracked(() => void this.retos.abrir(codigo));
     });
     // El QR lleva solo el código: el otro móvil lo lee con la app
     effect(() => {
@@ -189,10 +201,9 @@ export class RetoPantalla {
     this.flechas.update((l) => l.slice(0, -1));
   }
 
-  /** Deja el duelo contra Alicia a medias: no se guarda ni cuenta para la revancha. */
-  protected async abandonar(): Promise<void> {
-    await this.retos.cancelar();
-    await this.router.navigate(['/']);
+  /** Elimina el reto sin empezar o el duelo a medias contra Alicia (no se guarda ni cuenta para la revancha). */
+  protected async cancelar(): Promise<void> {
+    if (await this.retos.cancelar()) await this.router.navigate(['/']);
   }
 
   protected async enviar(): Promise<void> {

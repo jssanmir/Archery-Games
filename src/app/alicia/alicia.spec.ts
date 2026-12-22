@@ -3,7 +3,8 @@ import type { Almacen } from '../archerytrack/cola';
 import { Azar } from '../../motores/azar';
 import { type Juego, anillo, batalla, bot } from '../../motores';
 import { type ConfigReto, RESPUESTA, TANDA, leerSecreto, reconstruir, respuestaPendiente } from '../reto/partida-reto';
-import { ALICIA, DIFICULTAD, FRASES, MEDIA_SIN_HISTORIAL, REVANCHA, fraseAlicia, mediaDeValores, momentoAlicia, nivelAlicia, tandaAlicia } from './alicia';
+import { ESPANOL } from '../i18n/traductor';
+import { ALICIA, DIFICULTAD, MEDIA_SIN_HISTORIAL, REVANCHA, fraseAlicia, mediaDeValores, momentoAlicia, nivelAlicia, tandaAlicia } from './alicia';
 import { RetosLocales } from './retos-locales';
 
 function memoria(): Almacen {
@@ -117,15 +118,30 @@ describe('duelo contra Alicia en el móvil', () => {
     expect(r.estado).toBe('EN_JUEGO');
     expect(r.jugadores.map((j) => j.nombre)).toEqual(['Ana', 'Alicia']);
     expect(locales.terminar(r.codigo).estado).toBe('CANCELADO');
+    expect(locales.es(r.codigo)).toBe(false);
     expect(locales.ganoUltimo()).toBe(false);
     expect(locales.es('ZZZZZZ')).toBe(false);
+  });
+
+  it('un duelo a medias se borra a las 12 horas; uno terminado se conserva', () => {
+    const c: ConfigReto = { juego: 'POKER', diana: 'COMPLETA_40', distancia: 18, semilla: 3 };
+    let ahora = new Date('2026-12-22T10:00:00Z');
+    const locales = new RetosLocales(memoria(), memoria(), () => ahora);
+    const { codigo: terminado } = jugar('POKER', 4, locales);
+    locales.terminar(terminado);
+    const { codigo } = locales.crear(c, 'Ana', nivelAlicia(null, false));
+    ahora = new Date('2026-12-22T21:00:00Z');
+    expect(locales.es(codigo)).toBe(true);
+    ahora = new Date('2026-12-22T22:00:01Z');
+    expect(locales.es(codigo)).toBe(false);
+    expect(locales.es(terminado)).toBe(true);
   });
 
   it('Alicia comenta cómo va la partida', () => {
     const { p, c } = jugar('CAZADOR', 5);
     const momento = momentoAlicia(p, { revancha: false });
     expect(momento).toBe(p.estado.ganador === ALICIA ? 'PIERDES' : 'GANAS');
-    expect(FRASES[momento]).toContain(fraseAlicia(p, { revancha: false }, c.semilla));
+    expect(ESPANOL.textos.alicia[momento]).toContain(fraseAlicia(ESPANOL.textos.alicia, p, { revancha: false }, c.semilla));
     const inicio = reconstruir(c, 2, []);
     expect(momentoAlicia(inicio, { revancha: false })).toBe('INICIO');
     expect(momentoAlicia(inicio, { revancha: true })).toBe('REVANCHA');

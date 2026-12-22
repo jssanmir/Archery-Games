@@ -3,6 +3,7 @@ import type { MensajeReto } from '../archerytrack/api';
 import { batalla } from '../../motores';
 import { type ConfigReto, RESPUESTA, TANDA, leerSecreto, leerTanda, reconstruir, repartoDelModo, respuestaPendiente } from './partida-reto';
 import { cuerpoSincronizar } from './registro';
+import { ESPANOL } from '../i18n/traductor';
 import { filasMarcador } from './marcador';
 import { normalizarCodigo } from './reto.service';
 
@@ -24,7 +25,7 @@ describe('partida de reto', () => {
     expect(p.paso).toBe(2);
     expect(p.pasos).toHaveLength(1);
     expect(p.faltanTandas).toEqual([0, 1]);
-    const filas = filasMarcador(p.estado, ['Ana', 'Luis']);
+    const filas = filasMarcador(ESPANOL, p.estado, ['Ana', 'Luis']);
     expect(filas[1]?.valor).toContain('de vida');
   });
 
