@@ -19,7 +19,7 @@ export const C = {
   madera: '#c98a4b',
 };
 
-const defsComunes = `
+export const defsComunes = `
   <radialGradient id="fondo" cx="50%" cy="38%" r="75%">
     <stop offset="0" stop-color="${C.fondo1}"/><stop offset="1" stop-color="${C.fondo2}"/>
   </radialGradient>

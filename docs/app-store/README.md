@@ -6,10 +6,11 @@ Los pasos de alta (identificador, App Store Connect, secretos, TestFlight) está
 | Archivo | Dónde va en App Store Connect |
 | --- | --- |
 | `ficha-app-store.txt` | La versión → cada idioma: nombre, subtítulo, texto promocional, palabras clave y descripción (sale de `docs/google-play/ficha.txt` con `python3 scripts/tienda/ficha_app_store.py`; en iOS no se habla de Google) |
-| `capturas-es-ES/`, `capturas-en-US/` | Capturas de **iPhone 6,9"** (1320 x 2868), 6 por idioma. Apple las reduce para los iPhone más pequeños |
+| `capturas-<idioma>/` | Capturas de **iPhone 6,9"** (1320 x 2868), 6 en cada uno de los 7 idiomas. Apple las reduce para los iPhone más pequeños |
+| `cabecera/` | La versión → **Header and Search Results** (opcional, se ve en iOS 27 o posterior). `universal-5244x2950.png` vale para los dos sitios; si se prefiere una por sitio, `cabecera-3840x1646.png` en Header y `busqueda-3840x2560.png` en Search Results. Sin texto: la misma para todos los idiomas. Se rehacen con `node scripts/tienda/cabecera.mjs`. Las capturas de iPhone no se admiten ahí |
 | Icono 1024 | Va dentro de la app (`ios/App/App/Assets.xcassets`), no se sube aparte |
 
-> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas son de la app en español.
+> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas de cada ficha son de la app en ese idioma.
 
 ## App Information
 

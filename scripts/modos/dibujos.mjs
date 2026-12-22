@@ -108,7 +108,7 @@ function escalera() {
 
 // ---------- Poker ----------
 
-function carta(n, giro, x, y, { alto = 210 } = {}) {
+export function carta(n, giro, x, y, { alto = 210 } = {}) {
   const h = alto;
   const w = h * 0.7;
   const c = n >= 9 ? '#c98a00' : n >= 7 ? C.rojo : C.azul;

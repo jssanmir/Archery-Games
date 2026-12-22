@@ -5,3 +5,4 @@ coverage/
 out-tsc/
 .angular/
 __pycache__/
+docs/tienda/capturas-app/

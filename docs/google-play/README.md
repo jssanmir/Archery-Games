@@ -9,9 +9,9 @@ Aquí está lo que se pega en la ficha.
 | `ficha.txt` | *Crecer > Presencia en la tienda > Ficha principal*: nombre, descripción breve y completa, en es-ES, en-US, ca, fr-FR, it-IT, de-DE y ko-KR (*Gestionar traducciones*) |
 | `ficha/icono-512.png` | Icono de la app (512 x 512) |
 | `ficha/grafico-destacado-1024x500.png` | Gráfico destacado (1024 x 500) |
-| `ficha/capturas-es-ES/`, `ficha/capturas-en-US/` | Capturas de teléfono (1080 x 1920), 6 por idioma |
+| `ficha/capturas-<idioma>/` | Capturas de teléfono (1080 x 1920), 6 en cada uno de los 7 idiomas |
 
-> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas son de la app en español.
+> La app está en los mismos 7 idiomas que las fichas (`src/app/i18n`). Las capturas de cada ficha son de la app en ese idioma.
 
 ## Respuestas de los formularios (*Política > Contenido de la aplicación*)
 
@@ -47,4 +47,4 @@ python3 scripts/tienda/comprobar_ficha.py     # límites de caracteres de ficha.
 ```
 
 Los titulares de las capturas están en `scripts/tienda/textos-capturas.json`. Los arqueros de las capturas
-(«Lucía» y «Marcos») son inventados.
+(«Lucía» y «Marcos» en español, y otros nombres en cada idioma) son inventados.
