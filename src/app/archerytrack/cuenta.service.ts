@@ -3,13 +3,14 @@ import { environment } from '../../environments/environment';
 import { almacenLocal, leerJson } from '../almacen';
 import { I18n } from '../i18n/i18n.service';
 import { ArcheryTrackApi, type Autenticacion, ErrorApi } from './api';
+import type { CredencialApple } from './apple';
 import { fetchDeLaPlataforma } from './fetch-nativo';
 
 /** Renovar el token cuando le quede menos de esto. */
 const RENOVAR_ANTES_MS = 24 * 3600 * 1000;
 
 /**
- * Con quién se juega: con una cuenta de ArcheryTrack (email y contraseña o Google) o sin cuenta. Sin
+ * Con quién se juega: con una cuenta de ArcheryTrack (email y contraseña, Google o Apple) o sin cuenta. Sin
  * cuenta las partidas se guardan solo en el móvil y se suben al entrar después con una cuenta.
  */
 @Injectable({ providedIn: 'root' })
@@ -36,6 +37,11 @@ export class Cuenta {
   /** Entra con el código que da Google por el navegador. */
   async entrarConGoogleCodigo(codigo: string, verificador: string): Promise<void> {
     this.guardar(await this.api.googleCodigo(codigo, verificador, true));
+  }
+
+  /** Entra con la cuenta de Apple del iPhone. */
+  async entrarConApple(c: CredencialApple): Promise<void> {
+    this.guardar(await this.api.apple(c.idToken, c.nombre, true));
   }
 
   jugarSinCuenta(): void {

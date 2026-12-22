@@ -9,17 +9,17 @@ const config: CapacitorConfig = {
   // iOS sirve la app desde capacitor://localhost; las llamadas a ArcheryTrack van por HTTP nativo
   // (fetch-nativo.ts), así que no hace falta tocar su CORS.
   ios: {
-    // Sin el plugin de Google/Facebook: en iOS no se entra con Google (Apple exigiría también
-    // «Iniciar sesión con Apple»). Así el SDK de Facebook no entra en la app.
-    includePlugins: ['@capacitor/app', '@capacitor/browser', '@capawesome/capacitor-app-update'],
+    includePlugins: ['@capacitor/app', '@capacitor/browser', '@capawesome/capacitor-app-update', '@capgo/capacitor-social-login'],
   },
   plugins: {
-    // «Continuar con Google» (como en ArcheryTrack), sin el SDK de Facebook ni su permiso AD_ID
+    // «Continuar con Google» en Android y «Continuar con Apple» en iPhone (como en ArcheryTrack), sin el
+    // SDK de Facebook ni su permiso AD_ID. Apple usa el sistema, sin SDK; el de Google se compila también en
+    // iPhone, pero ahí no se ofrece (src/app/archerytrack/google.ts)
     SocialLogin: {
       providers: {
         google: true,
         facebook: false,
-        apple: false,
+        apple: true,
         twitter: false,
       },
     },

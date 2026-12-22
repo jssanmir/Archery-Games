@@ -28,8 +28,13 @@ Diferencias con Zombie Horde:
   Android declara `CAMERA` y iOS `NSCameraUsageDescription`.
 - **Sin modo invitado.** Los retos van por ArcheryTrack, así que hace falta cuenta.
 - **Google por el navegador** vuelve a la app con el prefijo de `state` `ag.` (ya en ArcheryTrack).
-- **«Continuar con Google»** solo en Android, como en Zombie Horde. En iPhone Apple exigiría también «Iniciar
-  sesión con Apple».
+- **«Continuar con Google»** solo en Android, como en Zombie Horde, y **«Continuar con Apple»** solo en iPhone. El
+  de Apple necesita:
+  - En [Identifiers](https://developer.apple.com/account/resources/identifiers/list) → `com.archerytrack.games`,
+    **Sign In with Apple** activado, agrupado con `com.archerytrack.app` («Group with an existing primary App ID»).
+    Sin activarlo, la subida a TestFlight falla.
+  - En ArcheryTrack, `com.archerytrack.games` entre los destinatarios que admite su servidor
+    (`archerytrack.apple.client-ids` en `application.yml`).
 - El aviso de versión nueva en iPhone usa el Apple ID de la app, `6850654651` (`appStoreId` en
   `src/environments/environment*.ts`): compara con la versión publicada y abre su ficha del App Store.
 

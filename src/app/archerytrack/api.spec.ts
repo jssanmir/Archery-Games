@@ -26,6 +26,18 @@ describe('ArcheryTrackApi', () => {
     expect(init.headers.Authorization).toBeUndefined();
   });
 
+  it('entra con el ID token de Apple y el nombre que da, sin mandar token', async () => {
+    const f = vi.fn().mockImplementation(async () => respuesta(200, { token: 'p', expira: '2030-01-01T00:00:00Z', usuario: { id: 3 } }));
+    const api = new ArcheryTrackApi('https://at', f, () => 'viejo');
+    expect((await api.apple('id-token', 'Ana García')).token).toBe('p');
+    const [url, init] = f.mock.calls[0]!;
+    expect(url).toBe('https://at/api/auth/apple');
+    expect(JSON.parse(init.body)).toEqual({ idToken: 'id-token', nombre: 'Ana García', rol: 'ARQUERO', recordar: true });
+    expect(init.headers.Authorization).toBeUndefined();
+    await api.apple('id-token', null);
+    expect(JSON.parse(f.mock.calls[1]![1].body).nombre).toBeNull();
+  });
+
   it('manda el token en el resto de peticiones', async () => {
     const f = vi.fn().mockResolvedValue(respuesta(200, { id: 33 }));
     const api = new ArcheryTrackApi('', f, () => 'tok');
