@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ErrorApi, type EstadoReto, type Reto } from '../archerytrack/api';
+import { ErrorApi, type EstadoReto, type MensajeReto, type Reto } from '../archerytrack/api';
 import { Cuenta } from '../archerytrack/cuenta.service';
 import { Inicio } from '../pantallas/inicio/inicio';
 import { RetoPantalla } from '../pantallas/reto/reto';
@@ -25,7 +25,7 @@ const reto = (estado: EstadoReto, codigo = 'ABC234'): Reto => ({
   actualizado: '2026-12-22T10:00:00Z',
 });
 
-const api = { crearReto: vi.fn(), verReto: vi.fn(), terminarReto: vi.fn(), rival: vi.fn(), sincronizar: vi.fn() };
+const api = { crearReto: vi.fn(), verReto: vi.fn(), terminarReto: vi.fn(), enviarMensaje: vi.fn(), rival: vi.fn(), sincronizar: vi.fn() };
 const noEncontrado = () => new ErrorApi(404, 'Reto no encontrado');
 
 /** Deja terminar las promesas y los efectos pendientes. */
@@ -148,4 +148,71 @@ describe('cancelar y olvidar retos', () => {
       expect(retos.ultimoCodigo()).toBe(queda ? 'ABC234' : null);
     });
   }
+});
+
+describe('tandas enviadas casi a la vez desde dos móviles', () => {
+  const flecha = { valor: 'X' as const, distancia: null };
+  const tanda = (id: number, orden: number, ronda: number): MensajeReto => ({
+    id,
+    orden,
+    ronda,
+    tipo: 'TANDA',
+    datos: { flechas: [flecha, flecha, flecha] },
+    creado: '2026-12-22T10:00:00Z',
+  });
+  /** Lo que ya se puede leer del reto en ArcheryTrack. */
+  let servidor: MensajeReto[];
+  let retos: RetoEnCurso;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    Object.values(api).forEach((f) => f.mockReset());
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: Cuenta, useValue: { api, usuario: () => ({ id: 1, nombre: 'Ana' }) } }],
+    });
+    servidor = [];
+    api.verReto.mockImplementation(async (_: string, desde = 0) => ({
+      ...reto('EN_JUEGO'),
+      jugadores: [
+        { orden: 1, nombre: 'Ana', usuarioId: 1, yo: true },
+        { orden: 2, nombre: 'Luis', usuarioId: 2, yo: false },
+      ],
+      mensajes: servidor.filter((m) => m.id > desde),
+    }));
+    retos = TestBed.inject(RetoEnCurso);
+    await retos.abrir('ABC234');
+  });
+  afterEach(() => retos.cerrar());
+
+  /** Ana manda su tanda, que ArcheryTrack guarda con ese id. */
+  async function enviar(id: number): Promise<void> {
+    api.enviarMensaje.mockImplementationOnce(async (_: string, ronda: number) => {
+      const m = tanda(id, 1, ronda);
+      servidor.push(m);
+      return m;
+    });
+    await retos.enviarTanda([flecha, flecha, flecha]);
+  }
+
+  it('lee la tanda del rival que llegó justo antes que la propia, ronda tras ronda', async () => {
+    for (let ronda = 1; ronda <= 3; ronda++) {
+      servidor.push(tanda(ronda * 10, 2, ronda));
+      await enviar(ronda * 10 + 1);
+      expect(retos.partida()?.faltanTandas).toEqual([1]);
+      await retos.abrir('ABC234');
+      expect(retos.partida()?.paso).toBe(ronda + 1);
+    }
+    // Las rondas ya resueltas no se vuelven a pedir
+    await retos.abrir('ABC234');
+    expect(api.verReto).toHaveBeenLastCalledWith('ABC234', 31);
+  });
+
+  it('lee la tanda del rival con id anterior aunque se pueda leer después que la propia', async () => {
+    await enviar(11);
+    await retos.abrir('ABC234');
+    expect(retos.partida()?.faltanTandas).toEqual([1]);
+    servidor.unshift(tanda(10, 2, 1));
+    await retos.abrir('ABC234');
+    expect(retos.partida()?.paso).toBe(2);
+  });
 });
