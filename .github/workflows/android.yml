@@ -143,6 +143,27 @@ jobs:
           echo "Clave de subida correcta (alias encontrado)"
 
       # Después de la clave: el APK debug va firmado con ella (huella fija para entrar con Google)
+      # Avisos push de los retos (Firebase Cloud Messaging): el google-services.json del proyecto de Firebase de
+      # ArcheryTrack con la app com.archerytrack.games, desde el secreto GOOGLE_SERVICES_JSON (tal cual o en
+      # base64) o ya subido al repo en android/app. Sin él la app compila igual, solo sin avisos con la app cerrada.
+      - name: Firebase (google-services.json)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          destino=android/app/google-services.json
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            if printf '%s' "$GOOGLE_SERVICES_JSON" | head -c 1 | grep -q '{'; then
+              printf '%s' "$GOOGLE_SERVICES_JSON" > "$destino"
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" | base64 -d > "$destino"
+            fi
+          fi
+          if [ -f "$destino" ]; then
+            echo "Push: compilando con Firebase"
+          else
+            echo "::warning::Sin google-services.json: los avisos de los retos no llegarán con la app cerrada"
+          fi
+
       - name: Compilar APK debug
         working-directory: android
         env:

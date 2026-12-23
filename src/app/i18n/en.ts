@@ -224,6 +224,11 @@ export const en: Diccionario = {
     PAREJA: 'pair',
     CARTA_ALTA: 'high card',
   },
+  /** Canal de Android de los avisos push de los retos. */
+  push: {
+    canal: 'Challenges',
+    canalAyuda: 'Tells you when it is your turn to shoot in a challenge or your opponent leaves the game.',
+  },
   actualizacion: {
     titulo: "There's a new version!",
     texto: 'Archery Games has improvements ready for you. Update now? Your game and any unsaved games are kept.',

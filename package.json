@@ -37,6 +37,7 @@
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.3",
     "@capacitor/ios": "^8.6.3",
+    "@capacitor/push-notifications": "^8.1.4",
     "@capawesome/capacitor-app-update": "^8.1.1",
     "@capgo/capacitor-social-login": "^8.5.12",
     "jsqr": "^1.4.0",

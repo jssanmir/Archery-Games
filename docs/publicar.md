@@ -35,6 +35,16 @@ Diferencias con Zombie Horde:
     Sin activarlo, la subida a TestFlight falla.
   - En ArcheryTrack, `com.archerytrack.games` entre los destinatarios que admite su servidor
     (`archerytrack.apple.client-ids` en `application.yml`).
+- **Avisos push de los retos** («Te toca en Poker», «Luis ha dejado la partida») con la app cerrada. Los manda
+  ArcheryTrack con las mismas credenciales que sus propios avisos; la app se registra como `ARCHERY_GAMES` y solo
+  recibe los de sus retos. El permiso se pide la primera vez que se crea un reto o se une a uno. Necesita:
+  - **Android:** en [Firebase](https://console.firebase.google.com), proyecto `archerytrack-cc346` →
+    *Añadir app* → Android, paquete `com.archerytrack.games`. Descargar **google-services.json** y subirlo a
+    `android/app/` (no es secreto) o guardarlo como secreto `GOOGLE_SERVICES_JSON` del repo. Sin él la app compila
+    y funciona igual, sin avisos (`PushNativoPlugin` lo comprueba antes de pedir el token).
+  - **iPhone:** [Identifiers](https://developer.apple.com/account/resources/identifiers/list) →
+    `com.archerytrack.games` → **Push Notifications** activado (la firma automática del workflow suele activarlo
+    sola). La clave de APNs es la de ArcheryTrack, que vale para todo el equipo.
 - El aviso de versión nueva en iPhone usa el Apple ID de la app, `6850654651` (`appStoreId` en
   `src/environments/environment*.ts`): compara con la versión publicada y abre su ficha del App Store.
 

@@ -231,6 +231,11 @@ export const es = {
     PAREJA: 'pareja',
     CARTA_ALTA: 'carta alta',
   },
+  /** Canal de Android de los avisos push de los retos. */
+  push: {
+    canal: 'Retos',
+    canalAyuda: 'Te avisa cuando te toca tirar en un reto o el rival deja la partida.',
+  },
   actualizacion: {
     titulo: '¡Hay una versión nueva!',
     texto: 'Archery Games tiene mejoras listas para ti. ¿Quieres actualizar ahora? Tu partida y tus partidas pendientes se guardan.',

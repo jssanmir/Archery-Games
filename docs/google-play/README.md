@@ -32,6 +32,8 @@ Aquí está lo que se pega en la ficha.
   - Cifrado en tránsito: **sí** (HTTPS). Eliminar datos: **sí**, en `https://www.archerytrack.com/eliminar-cuenta` y desde la app (inicio > «Eliminar cuenta de ArcheryTrack»).
   - **Información personal > Nombre** y **Dirección de correo**: obligatorio, *Funcionalidad de la app* y *Gestión de la cuenta*.
   - **Información personal > ID de usuario**: obligatorio, *Funcionalidad de la app*.
+  - **Dispositivo u otros ID** (el token de notificaciones de Firebase, para los avisos de los retos): opcional
+    (solo si se permiten las notificaciones), *Funcionalidad de la app*. Se borra al cerrar sesión o eliminar la cuenta.
   - **Actividad en la app > Otro contenido generado por el usuario** (flechas y partidas): obligatorio, *Funcionalidad de la app*.
   - **Fotos y vídeos: no.** La cámara solo lee el QR del reto en el propio móvil; no se guarda ni se envía ninguna imagen.
 - **Aplicación de noticias / sanitaria / financiera / gubernamental:** No.

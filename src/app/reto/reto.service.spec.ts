@@ -291,7 +291,7 @@ describe('tandas enviadas casi a la vez desde dos móviles', () => {
     api.enviarMensaje.mockResolvedValueOnce(abandono(12, 1, 1));
     api.terminarReto.mockResolvedValueOnce(reto('TERMINADO'));
     await pulsar(e, 'Sí, abandonar');
-    expect(api.enviarMensaje).toHaveBeenLastCalledWith('ABC234', 1, 'ABANDONO', { paso: 1 });
+    expect(api.enviarMensaje).toHaveBeenLastCalledWith('ABC234', 1, 'ABANDONO', { paso: 1 }, { aviso: 'ABANDONO', avisar: [2] });
     expect(api.terminarReto).toHaveBeenCalledWith('ABC234');
     expect(retos.abiertos()).toEqual([]);
   });

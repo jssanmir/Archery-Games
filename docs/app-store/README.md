@@ -27,6 +27,8 @@ Los pasos de alta (identificador, App Store Connect, secretos, TestFlight) está
 - *¿Recopilas datos?* **Sí**, todos *App Functionality*, **vinculados** al usuario, **sin rastreo**:
   - **Contact Info > Name** y **Email Address**
   - **Identifiers > User ID**
+  - **Identifiers > Device ID** (el token de APNs de los avisos de los retos, solo si se permiten las
+    notificaciones; se borra al cerrar sesión o eliminar la cuenta)
   - **User Content > Gameplay Content** (flechas y partidas)
 - **Fotos o vídeos: no.** La cámara solo lee el QR del reto en el iPhone y no se guarda ninguna imagen
   (por eso `NSCameraUsageDescription` lo explica así).
