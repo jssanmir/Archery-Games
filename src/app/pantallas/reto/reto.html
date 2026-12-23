@@ -49,7 +49,10 @@
       <a routerLink="/" class="boton">{{ 'comun.volverInicio' | t }}</a>
     }
     @default {
-      @if (partida(); as p) {
+      @if (retos.abandonada(); as a) {
+        <p class="tarjeta">{{ a.nombre ? ('reto.abandonadaPor' | t: { nombre: a.nombre }) : ('reto.abandonada' | t) }}</p>
+        <a routerLink="/" class="boton">{{ 'comun.volverInicio' | t }}</a>
+      } @else if (partida(); as p) {
         <!-- Lo primero, la diana: se apunta sin tener que bajar; el marcador y el progreso van debajo -->
         @if (retos.meToca()) {
           <section class="tarjeta apuntar">
@@ -150,6 +153,21 @@
           <div class="botones">
             <button type="button" [disabled]="retos.enviando()" (click)="cancelar()">{{ 'reto.cancelarDuelo' | t }}</button>
           </div>
+        } @else if (!ganador()) {
+          @if (confirmando()) {
+            <section class="tarjeta aviso" role="alert">
+              <p>{{ 'reto.abandonarAviso' | t }}</p>
+              <div class="botones">
+                <button type="button" class="principal" [disabled]="retos.enviando()" (click)="abandonar()">{{ 'reto.abandonarSi' | t }}</button>
+                <button type="button" [disabled]="retos.enviando()" (click)="confirmando.set(false)">{{ 'reto.seguirJugando' | t }}</button>
+              </div>
+            </section>
+          } @else {
+            <div class="botones salida">
+              <a routerLink="/" class="boton">{{ 'reto.salirYVolver' | t }}</a>
+              <button type="button" (click)="confirmando.set(true)">{{ 'reto.abandonar' | t }}</button>
+            </div>
+          }
         }
 
         <details class="tarjeta reglas">

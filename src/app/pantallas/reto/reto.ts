@@ -43,6 +43,8 @@ export class RetoPantalla {
 
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
+  /** Ha pulsado abandonar y falta que lo confirme. */
+  protected readonly confirmando = signal(false);
   protected readonly qr = signal<string | null>(null);
   private readonly paso = computed(() => this.partida()?.paso ?? 0);
   /** Flechas de la tanda que estoy apuntando. */
@@ -204,6 +206,12 @@ export class RetoPantalla {
   /** Elimina el reto sin empezar o el duelo a medias contra Alicia (no se guarda ni cuenta para la revancha). */
   protected async cancelar(): Promise<void> {
     if (await this.retos.cancelar()) await this.router.navigate(['/']);
+  }
+
+  /** Deja la partida entre móviles: se acaba para todos. */
+  protected async abandonar(): Promise<void> {
+    if (await this.retos.abandonar()) await this.router.navigate(['/']);
+    else this.confirmando.set(false);
   }
 
   protected async enviar(): Promise<void> {

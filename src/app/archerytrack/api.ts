@@ -125,6 +125,9 @@ export class ErrorApi extends Error {
   }
 }
 
+/** Lo que se espera una respuesta: sin límite, una petición perdida (sin cobertura, móvil bloqueado) no acaba nunca. */
+export const ESPERA_MS = 15_000;
+
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 export class ArcheryTrackApi {
@@ -247,20 +250,41 @@ export class ArcheryTrackApi {
     if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
     const token = conToken ? this.token() : null;
     if (token) cabeceras['Authorization'] = `Bearer ${token}`;
-    let respuesta: Response;
+    const corte = new AbortController();
+    const pedir = async (): Promise<T> => {
+      let respuesta: Response;
+      try {
+        respuesta = await this.fetchFn(this.base + ruta, {
+          method: metodo,
+          headers: cabeceras,
+          body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+          signal: corte.signal,
+        });
+      } catch {
+        throw this.sinConexion();
+      }
+      if (!respuesta.ok) {
+        throw new ErrorApi(respuesta.status, (await mensajeDeError(respuesta)) ?? this.i18n.t('api.error', { codigo: respuesta.status }));
+      }
+      return (await respuesta.json()) as T;
+    };
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    // El HTTP nativo de iOS no hace caso de `signal`: por eso además se deja de esperar
+    const limite = new Promise<never>((_, rechazar) => {
+      reloj = setTimeout(() => {
+        rechazar(this.sinConexion());
+        corte.abort();
+      }, ESPERA_MS);
+    });
     try {
-      respuesta = await this.fetchFn(this.base + ruta, {
-        method: metodo,
-        headers: cabeceras,
-        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-      });
-    } catch {
-      throw new ErrorApi(0, this.i18n.t('api.sinConexion'));
+      return await Promise.race([pedir(), limite]);
+    } finally {
+      clearTimeout(reloj);
     }
-    if (!respuesta.ok) {
-      throw new ErrorApi(respuesta.status, (await mensajeDeError(respuesta)) ?? this.i18n.t('api.error', { codigo: respuesta.status }));
-    }
-    return (await respuesta.json()) as T;
+  }
+
+  private sinConexion(): ErrorApi {
+    return new ErrorApi(0, this.i18n.t('api.sinConexion'));
   }
 }
 

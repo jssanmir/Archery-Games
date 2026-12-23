@@ -6,7 +6,7 @@ import { Cuenta } from '../archerytrack/cuenta.service';
 import { Inicio } from '../pantallas/inicio/inicio';
 import { RetoPantalla } from '../pantallas/reto/reto';
 import type { ConfigReto } from './partida-reto';
-import { RetoEnCurso } from './reto.service';
+import { CADA_MS, RetoEnCurso } from './reto.service';
 
 const config: ConfigReto = { juego: 'POKER', diana: 'COMPLETA_40', distancia: 18, semilla: 3 };
 
@@ -202,9 +202,9 @@ describe('tandas enviadas casi a la vez desde dos móviles', () => {
       await retos.abrir('ABC234');
       expect(retos.partida()?.paso).toBe(ronda + 1);
     }
-    // Las rondas ya resueltas no se vuelven a pedir
+    // De las rondas ya resueltas solo se vuelve a pedir la última
     await retos.abrir('ABC234');
-    expect(api.verReto).toHaveBeenLastCalledWith('ABC234', 31);
+    expect(api.verReto).toHaveBeenLastCalledWith('ABC234', 21);
   });
 
   it('lee la tanda del rival con id anterior aunque se pueda leer después que la propia', async () => {
@@ -214,5 +214,101 @@ describe('tandas enviadas casi a la vez desde dos móviles', () => {
     servidor.unshift(tanda(10, 2, 1));
     await retos.abrir('ABC234');
     expect(retos.partida()?.paso).toBe(2);
+  });
+
+  const nunca = () => new Promise<never>(() => {});
+
+  it('al desbloquear el móvil sigue la partida aunque la última consulta se perdiera', async () => {
+    await enviar(11);
+    api.verReto.mockImplementationOnce(nunca);
+    void retos.abrir('ABC234');
+    servidor.push(tanda(12, 2, 1));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await asentar();
+    expect(retos.partida()?.paso).toBe(2);
+  });
+
+  it('al reabrir la app se recupera una partida que se quedó esperando', async () => {
+    servidor.push(tanda(10, 2, 1), tanda(11, 1, 1));
+    const reabierta = TestBed.runInInjectionContext(() => new RetoEnCurso());
+    await reabierta.abrir('ABC234');
+    expect(reabierta.partida()?.paso).toBe(2);
+    expect(reabierta.meToca()).toBe(true);
+    reabierta.cerrar();
+  });
+
+  it('una consulta sin conexión no deja de preguntar', async () => {
+    vi.useFakeTimers();
+    try {
+      await enviar(11);
+      api.verReto.mockRejectedValueOnce(new ErrorApi(0, 'Sin conexión'));
+      await retos.abrir('ABC234');
+      expect(retos.error()).toBe('Sin conexión');
+      servidor.push(tanda(12, 2, 1));
+      await vi.advanceTimersByTimeAsync(CADA_MS);
+      expect(retos.partida()?.paso).toBe(2);
+      expect(retos.error()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  const abandono = (id: number, orden: number, ronda: number): MensajeReto => ({ ...tanda(id, orden, ronda), tipo: 'ABANDONO', datos: { paso: ronda } });
+
+  async function pantallaEsperando(): Promise<HTMLElement> {
+    await enviar(11);
+    const f = TestBed.createComponent(RetoPantalla);
+    f.componentRef.setInput('codigo', 'ABC234');
+    f.autoDetectChanges();
+    await asentar();
+    return f.nativeElement as HTMLElement;
+  }
+  const pulsar = async (e: HTMLElement, texto: string) => {
+    [...e.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto)!.click();
+    await asentar();
+  };
+
+  it('esperando la tanda del rival se puede abandonar, confirmándolo', async () => {
+    const e = await pantallaEsperando();
+    expect(e.textContent).toContain('Esperando la tanda de Luis');
+    expect(e.textContent).toContain('Salir y volver luego');
+    await pulsar(e, 'Abandonar la partida');
+    expect(api.terminarReto).not.toHaveBeenCalled();
+    api.enviarMensaje.mockResolvedValueOnce(abandono(12, 1, 1));
+    api.terminarReto.mockResolvedValueOnce(reto('TERMINADO'));
+    await pulsar(e, 'Sí, abandonar');
+    expect(api.enviarMensaje).toHaveBeenLastCalledWith('ABC234', 1, 'ABANDONO', { paso: 1 });
+    expect(api.terminarReto).toHaveBeenCalledWith('ABC234');
+    expect(retos.ultimoCodigo()).toBeNull();
+  });
+
+  it('sin conexión no se abandona, pero se sigue pudiendo salir', async () => {
+    const e = await pantallaEsperando();
+    await pulsar(e, 'Abandonar la partida');
+    api.enviarMensaje.mockRejectedValueOnce(new ErrorApi(0, 'Sin conexión'));
+    await pulsar(e, 'Sí, abandonar');
+    expect(e.textContent).toContain('Sin conexión');
+    expect(e.textContent).toContain('Salir y volver luego');
+    expect(retos.ultimoCodigo()).toBe('ABC234');
+  });
+
+  it('al rival le sale que se ha abandonado y no se sube nada', async () => {
+    const e = await pantallaEsperando();
+    servidor.push(abandono(12, 2, 1));
+    await retos.abrir('ABC234');
+    await asentar();
+    expect(e.textContent).toContain('Luis ha abandonado la partida');
+    expect(retos.ultimoCodigo()).toBeNull();
+    expect(localStorage.getItem('ag.pendientes') ?? '[]').toBe('[]');
+  });
+
+  it('se entera del abandono aunque ya haya pasado de ronda', async () => {
+    servidor.push(tanda(10, 2, 1));
+    await retos.abrir('ABC234');
+    servidor.push(abandono(11, 2, 1));
+    await enviar(12);
+    expect(retos.partida()?.paso).toBe(2);
+    await retos.abrir('ABC234');
+    expect(retos.abandonada()).toEqual({ nombre: 'Luis' });
   });
 });
