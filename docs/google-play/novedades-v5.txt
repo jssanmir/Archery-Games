@@ -1,0 +1,53 @@
+<es-ES>
+Novedades:
+• Partidas entre móviles: ahora puedes salir y volver luego, o abandonar la partida, también mientras esperas al rival.
+• Si entras con una cuenta que no juega esa partida, la app te lo avisa.
+• En el inicio ves todos tus retos abiertos y, durante la partida, el código del reto.
+• Las partidas ya no se quedan colgadas si se pierde la conexión o bloqueas el móvil.
+• «Salir» pasa a llamarse «Cerrar sesión».
+</es-ES>
+<en-US>
+What's new:
+• Games between phones: you can now leave and come back later, or abandon the game, even while waiting for your opponent.
+• If you sign in with an account that isn't playing that game, the app tells you.
+• The home screen shows all your open challenges, and the challenge code is shown during the game.
+• Games no longer get stuck if you lose connection or lock your phone.
+</en-US>
+<ca>
+Novetats:
+• Partides entre mòbils: ara pots sortir i tornar més tard, o abandonar la partida, també mentre esperes el rival.
+• Si entres amb un compte que no juga aquella partida, l'app t'ho avisa.
+• A l'inici veus tots els teus reptes oberts i, durant la partida, el codi del repte.
+• Les partides ja no es queden penjades si es perd la connexió o bloqueges el mòbil.
+• «Surt» passa a dir-se «Tanca la sessió».
+</ca>
+<fr-FR>
+Nouveautés :
+• Parties entre téléphones : vous pouvez quitter et revenir plus tard, ou abandonner la partie, même en attendant l'adversaire.
+• Si vous vous connectez avec un compte qui ne joue pas cette partie, l'appli vous prévient.
+• L'accueil affiche tous vos défis ouverts et le code du défi s'affiche pendant la partie.
+• Les parties ne restent plus bloquées en cas de perte de connexion ou de téléphone verrouillé.
+• « Quitter » devient « Déconnexion ».
+</fr-FR>
+<it-IT>
+Novità:
+• Partite tra telefoni: ora puoi uscire e tornare più tardi, o abbandonare la partita, anche mentre aspetti l'avversario.
+• Se accedi con un account che non gioca quella partita, l'app te lo segnala.
+• Nella schermata iniziale vedi tutte le tue sfide aperte e, durante la partita, il codice della sfida.
+• Le partite non si bloccano più se perdi la connessione o blocchi il telefono.
+• «Esci» ora si chiama «Disconnetti».
+</it-IT>
+<de-DE>
+Neu:
+• Partien zwischen Handys: Du kannst jetzt gehen und später zurückkommen oder die Partie aufgeben, auch während du auf den Gegner wartest.
+• Meldest du dich mit einem Konto an, das diese Partie nicht spielt, sagt dir die App Bescheid.
+• Der Startbildschirm zeigt alle offenen Herausforderungen, während der Partie siehst du den Code.
+• Partien hängen nicht mehr, wenn die Verbindung abbricht oder das Handy gesperrt wird.
+</de-DE>
+<ko-KR>
+새로운 기능:
+• 휴대폰 간 경기: 상대를 기다리는 동안에도 나갔다가 나중에 돌아오거나 경기를 포기할 수 있습니다.
+• 그 경기에 참가하지 않은 계정으로 로그인하면 앱이 알려 줍니다.
+• 홈 화면에 열린 도전이 모두 표시되고, 경기 중에는 도전 코드가 보입니다.
+• 연결이 끊기거나 휴대폰을 잠가도 경기가 멈추지 않습니다.
+</ko-KR>
