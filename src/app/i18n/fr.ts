@@ -138,6 +138,7 @@ export const fr: Diccionario = {
     seguirJugando: 'Continuer à jouer',
     abandonadaPor: '{nombre} a abandonné la partie. Elle n’est pas enregistrée.',
     abandonada: 'La partie a été abandonnée. Elle n’est pas enregistrée.',
+    otraCuenta: 'Cette partie se joue entre {jugadores}. Le compte actif est {cuenta}, qui n’y participe pas : connecte-toi avec le compte utilisé pour la rejoindre.',
     empiezaCreador: '{nombre} lancera la partie quand tout le monde sera là.',
     caducado: "Ce défi a expiré avant de commencer. Crées-en un autre.",
     cancelado: 'Ce défi a été annulé.',

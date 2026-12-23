@@ -138,6 +138,7 @@ export const it: Diccionario = {
     seguirJugando: 'Continua a giocare',
     abandonadaPor: '{nombre} ha abbandonato la partita. Non viene salvata.',
     abandonada: 'La partita è stata abbandonata. Non viene salvata.',
+    otraCuenta: 'Questa partita è tra {jugadores}. Hai effettuato l’accesso come {cuenta}, che non partecipa: accedi con l’account usato per partecipare.',
     empiezaCreador: '{nombre} darà il via quando ci sarete tutti.',
     caducado: "Questa sfida è scaduta prima di iniziare. Creane un'altra.",
     cancelado: 'Questa sfida è stata annullata.',

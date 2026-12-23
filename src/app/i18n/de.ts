@@ -138,6 +138,7 @@ export const de: Diccionario = {
     seguirJugando: 'Weiterspielen',
     abandonadaPor: '{nombre} hat die Partie aufgegeben. Sie wird nicht gespeichert.',
     abandonada: 'Die Partie wurde aufgegeben. Sie wird nicht gespeichert.',
+    otraCuenta: 'Diese Partie spielen {jugadores}. Du bist als {cuenta} angemeldet und nicht dabei: Melde dich mit dem Konto an, mit dem du beigetreten bist.',
     empiezaCreador: '{nombre} startet, sobald alle da sind.',
     caducado: 'Diese Herausforderung ist abgelaufen, bevor sie begonnen hat. Erstelle eine neue.',
     cancelado: 'Diese Herausforderung wurde abgebrochen.',

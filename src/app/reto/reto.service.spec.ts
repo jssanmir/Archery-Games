@@ -292,6 +292,21 @@ describe('tandas enviadas casi a la vez desde dos móviles', () => {
     expect(retos.ultimoCodigo()).toBe('ABC234');
   });
 
+  it('con una cuenta que no juega la partida lo dice, en vez de esperar tandas', async () => {
+    const f = TestBed.createComponent(RetoPantalla);
+    f.componentRef.setInput('codigo', 'ABC234');
+    api.verReto.mockResolvedValue({
+      ...reto('EN_JUEGO'),
+      jugadores: ['Eva', 'Luis'].map((nombre, i) => ({ orden: i + 1, nombre, usuarioId: i + 5, yo: false })),
+      miOrden: null,
+    });
+    f.autoDetectChanges();
+    await asentar();
+    const e = f.nativeElement as HTMLElement;
+    expect(e.textContent).toContain('Esta partida la juegan Eva y Luis. Has entrado como Ana');
+    expect(e.textContent).not.toContain('Esperando');
+  });
+
   it('al rival le sale que se ha abandonado y no se sube nada', async () => {
     const e = await pantallaEsperando();
     servidor.push(abandono(12, 2, 1));

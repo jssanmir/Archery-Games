@@ -52,6 +52,9 @@
       @if (retos.abandonada(); as a) {
         <p class="tarjeta">{{ a.nombre ? ('reto.abandonadaPor' | t: { nombre: a.nombre }) : ('reto.abandonada' | t) }}</p>
         <a routerLink="/" class="boton">{{ 'comun.volverInicio' | t }}</a>
+      } @else if (!r.miOrden) {
+        <p class="tarjeta">{{ 'reto.otraCuenta' | t: { jugadores: jugadores(), cuenta: cuenta.usuario()?.nombre ?? '' } }}</p>
+        <a routerLink="/" class="boton">{{ 'comun.volverInicio' | t }}</a>
       } @else if (partida(); as p) {
         <!-- Lo primero, la diana: se apunta sin tener que bajar; el marcador y el progreso van debajo -->
         @if (retos.meToca()) {

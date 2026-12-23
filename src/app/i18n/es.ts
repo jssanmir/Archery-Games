@@ -141,6 +141,7 @@ export const es = {
     seguirJugando: 'Seguir jugando',
     abandonadaPor: '{nombre} ha abandonado la partida. No se guarda.',
     abandonada: 'La partida se abandonó. No se guarda.',
+    otraCuenta: 'Esta partida la juegan {jugadores}. Has entrado como {cuenta}, que no está en ella: entra con la cuenta con la que te uniste.',
     empiezaCreador: 'Empieza {nombre} cuando estéis todos.',
     caducado: 'Este reto ha caducado sin empezar. Crea otro.',
     cancelado: 'Este reto se canceló.',

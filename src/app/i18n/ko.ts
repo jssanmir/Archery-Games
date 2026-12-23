@@ -137,6 +137,7 @@ export const ko: Diccionario = {
     seguirJugando: '계속하기',
     abandonadaPor: '{nombre} 님이 경기를 포기했어요. 저장되지 않아요.',
     abandonada: '포기된 경기예요. 저장되지 않아요.',
+    otraCuenta: '이 경기의 참가자: {jugadores}. 지금 로그인한 계정({cuenta})은 참가자가 아니에요. 참가할 때 쓴 계정으로 로그인하세요.',
     empiezaCreador: '모두 모이면 {nombre} 님이 시작해요.',
     caducado: '시작하지 않아 만료된 도전이에요. 새로 만드세요.',
     cancelado: '취소된 도전이에요.',

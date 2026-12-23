@@ -138,6 +138,7 @@ export const en: Diccionario = {
     seguirJugando: 'Keep playing',
     abandonadaPor: '{nombre} abandoned the match. It isn’t saved.',
     abandonada: 'The match was abandoned. It isn’t saved.',
+    otraCuenta: 'This match is between {jugadores}. You’re signed in as {cuenta}, who isn’t in it: sign in with the account you joined with.',
     empiezaCreador: "{nombre} will start once everyone's in.",
     caducado: 'This challenge expired before it started. Create another one.',
     cancelado: 'This challenge was cancelled.',

@@ -138,6 +138,7 @@ export const ca: Diccionario = {
     seguirJugando: 'Continua jugant',
     abandonadaPor: '{nombre} ha abandonat la partida. No es desa.',
     abandonada: 'La partida es va abandonar. No es desa.',
+    otraCuenta: 'Aquesta partida la juguen {jugadores}. Has entrat com a {cuenta}, que no hi és: entra amb el compte amb què t’hi vas unir.',
     empiezaCreador: '{nombre} començarà quan hi sigueu tots.',
     caducado: "Aquest repte ha caducat sense començar. Crea'n un altre.",
     cancelado: 'Aquest repte es va cancel·lar.',

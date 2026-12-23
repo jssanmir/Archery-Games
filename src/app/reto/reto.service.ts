@@ -253,7 +253,8 @@ export class RetoEnCurso {
       const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
       this.añadir([m]);
     });
-    await this.alDia();
+    // Si falla la red, lo repite la siguiente consulta
+    await this.alDia().catch(() => undefined);
   }
 
   private async refrescar(codigo: string): Promise<void> {

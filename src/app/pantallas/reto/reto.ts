@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { type Juego, type Valor, anillosImpresos, esValor } from '../../../motores';
+import { Cuenta } from '../../archerytrack/cuenta.service';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
 import { Diana, type Impacto } from '../../componentes/diana/diana';
 import { Marcador } from '../../componentes/marcador/marcador';
@@ -41,6 +42,8 @@ export class RetoPantalla {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
 
+  protected readonly cuenta = inject(Cuenta);
+
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
   /** Ha pulsado abandonar y falta que lo confirme. */
@@ -61,6 +64,7 @@ export class RetoPantalla {
     const jugadores = r.minJugadores === r.maxJugadores ? r.minJugadores : r.estado === 'ESPERANDO' ? undefined : r.jugadores.length;
     return duracionResumen(this.i18n, r.juego as Juego, jugadores, c.modoEscalera);
   });
+  protected readonly jugadores = computed(() => this.i18n.lista(this.retos.nombres(), 'y'));
   protected readonly soyCreador = computed(() => this.reto()?.miOrden === 1);
   protected readonly faltan = computed(() => {
     const r = this.reto();
