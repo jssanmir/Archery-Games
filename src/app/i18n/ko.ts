@@ -223,6 +223,11 @@ export const ko: Diccionario = {
     PAREJA: '페어',
     CARTA_ALTA: '하이카드',
   },
+  /** Canal de Android de los avisos push de los retos. */
+  push: {
+    canal: '도전',
+    canalAyuda: '도전에서 내가 쏠 차례이거나 상대가 경기를 떠나면 알려 줍니다.',
+  },
   actualizacion: {
     titulo: '새 버전이 있어요!',
     texto: 'Archery Games가 더 좋아졌어요. 지금 업데이트할까요? 진행 중인 게임과 저장 대기 중인 게임은 그대로 남아요.',

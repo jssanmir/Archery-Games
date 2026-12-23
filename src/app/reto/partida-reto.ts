@@ -7,7 +7,7 @@
  * paso cada jugador que tira manda un mensaje TANDA y, en los modos con secreto (Batalla Naval, Asesino),
  * cuando ya están todas las tandas, cada uno manda su RESPUESTA calculada con su secreto.
  */
-import type { MensajeReto } from '../archerytrack/api';
+import type { AvisoReto, MensajeReto } from '../archerytrack/api';
 import {
   type ConfigPartida,
   type Estado,
@@ -155,6 +155,33 @@ export function reconstruir(c: ConfigReto, jugadores: number, mensajes: readonly
     pasos.push({ numero: paso, desempate, antes: estado, tandas, eventos: r.eventos });
     estado = r.estado;
   }
+}
+
+/**
+ * A quién avisar por push al mandar `nuevo` (un mensaje de `yo`, desde 0): a los que, con ese mensaje, les
+ * toca tirar o responder. Undefined si a nadie (la partida se acaba o falta algo de `yo`).
+ */
+export function avisoTras(
+  c: ConfigReto,
+  jugadores: number,
+  mensajes: readonly MensajeReto[],
+  nuevo: Pick<MensajeReto, 'ronda' | 'tipo' | 'datos'>,
+  yo: number,
+): AvisoReto | undefined {
+  const otros = (js: number[]) => js.filter((j) => j !== yo).map((j) => j + 1);
+  if (nuevo.tipo === ABANDONO) {
+    const avisar = otros(Array.from({ length: jugadores }, (_, j) => j));
+    return avisar.length ? { aviso: 'ABANDONO', avisar } : undefined;
+  }
+  const antes = reconstruir(c, jugadores, mensajes);
+  const despues = reconstruir(c, jugadores, [...mensajes, { id: 0, orden: yo + 1, creado: '', ...nuevo }]);
+  if (despues.estado.fase === 'TERMINADA') return undefined;
+  let aviso: AvisoReto['aviso'];
+  let avisar: number[];
+  if (despues.paso > antes.paso) [aviso, avisar] = ['SIGUIENTE', otros(despues.faltanTandas)];
+  else if (despues.faltanTandas.length > 0) [aviso, avisar] = ['TURNO', otros(despues.faltanTandas)];
+  else [aviso, avisar] = ['RESPUESTA', otros(despues.faltanRespuestas)];
+  return avisar.length ? { aviso, avisar } : undefined;
 }
 
 /** Lo que tiene que contestar `yo` en el paso en curso, o undefined si no le toca. */

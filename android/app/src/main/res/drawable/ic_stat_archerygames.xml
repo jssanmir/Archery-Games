@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de las notificaciones (barra de estado): el emblema «Duelo» en blanco sobre transparente, como exige
+     Android: la diana con las dos flechas cruzadas asomando por detrás. ArcheryTrack lo pide por su nombre (AppPush). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Flechas cruzadas -->
+    <path
+        android:pathData="M6,6 L14,14 M34,34 L42,42 M42,6 L34,14 M14,34 L6,42"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <!-- Diana: un anillo y el centro, encima de las flechas -->
+    <path
+        android:pathData="M24,10 A14,14 0 1,1 24,38 A14,14 0 1,1 24,10 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4" />
+    <path
+        android:pathData="M24,18 A6,6 0 1,1 24,30 A6,6 0 1,1 24,18 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

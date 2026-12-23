@@ -1,14 +1,16 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { almacenLocal } from '../almacen';
-import { type ArcheryTrackApi, ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
+import { type ArcheryTrackApi, type AvisoReto, ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
 import { type NivelAlicia, nivelAlicia } from '../alicia/alicia';
 import { RetosLocales } from '../alicia/retos-locales';
 import { Cuenta } from '../archerytrack/cuenta.service';
+import { Push } from '../archerytrack/push.service';
 import { Sincronizacion } from '../archerytrack/sincronizacion.service';
 import { I18n } from '../i18n/i18n.service';
 import { batalla } from '../../motores';
 import {
   ABANDONO,
+  avisoTras,
   type ConfigReto,
   type FlechaReto,
   RESPUESTA,
@@ -49,6 +51,7 @@ export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
   private readonly i18n = inject(I18n);
   private readonly sincronizacion = inject(Sincronizacion);
+  private readonly push = inject(Push);
   /** Códigos separados por comas (las versiones anteriores guardaban solo uno). */
   private readonly guardados = almacenLocal('ag.reto');
   private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
@@ -124,6 +127,8 @@ export class RetoEnCurso {
     const { min, max } = jugadores ? { min: jugadores, max: jugadores } : jugadoresDelModo(c.juego);
     const r = await this.cuenta.api.crearReto({ juego: c.juego, config: c, minJugadores: min, maxJugadores: max, reparto: repartoDelModo(c) });
     this.poner(r, []);
+    // Para enterarse de su turno con la app cerrada: la primera vez pide permiso de notificaciones
+    void this.push.activar();
     return r.codigo;
   }
 
@@ -143,6 +148,7 @@ export class RetoEnCurso {
   async unirse(codigo: string): Promise<string> {
     const r = await this.cuenta.api.unirseAReto(normalizarCodigo(codigo));
     this.poner(r, r.mensajes);
+    void this.push.activar();
     return r.codigo;
   }
 
@@ -228,7 +234,7 @@ export class RetoEnCurso {
     await this.accion(async () => {
       const servidor = this.servidor(r.codigo);
       try {
-        await servidor.enviarMensaje(r.codigo, p.paso, ABANDONO, { paso: p.paso });
+        await servidor.enviarMensaje(r.codigo, p.paso, ABANDONO, { paso: p.paso }, this.aviso(p.paso, ABANDONO, { paso: p.paso }));
         // Con el mensaje los demás ya lo saben: si esto falla, el reto caduca solo
         await servidor.terminarReto(r.codigo).catch(() => undefined);
         hecho = true;
@@ -256,7 +262,8 @@ export class RetoEnCurso {
     const p = this.partida();
     if (!r || !p || !this.meToca()) return;
     await this.accion(async () => {
-      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
+      const datos = { flechas };
+      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, TANDA, datos, this.aviso(p.paso, TANDA, datos));
       this.añadir([m]);
     });
     // Si falla la red, lo repite la siguiente consulta
@@ -314,7 +321,7 @@ export class RetoEnCurso {
     }
     const respuesta = respuestaPendiente(p, yo, leerSecreto(c.juego, this.reto()?.miSecreto));
     if (respuesta !== undefined) {
-      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, RESPUESTA, respuesta);
+      const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, RESPUESTA, respuesta, this.aviso(p.paso, RESPUESTA, respuesta));
       this.añadir([m]);
       return this.alDia();
     }
@@ -329,6 +336,15 @@ export class RetoEnCurso {
       void this.sincronizacion.procesar();
       this.olvidar(r.codigo);
     }
+  }
+
+  /** Notificación para los que, con este mensaje mío, tienen que tirar o responder (no en duelos con Alicia). */
+  private aviso(ronda: number, tipo: string, datos: unknown): AvisoReto | undefined {
+    const r = this.reto();
+    const c = this.config();
+    const yo = this.yo();
+    if (!r || !c || yo === null || this.locales.nivel(r.codigo)) return undefined;
+    return avisoTras(c, r.jugadores.length, this.mensajes(), { ronda, tipo, datos }, yo);
   }
 
   /** Deja de ofrecer «Volver al reto» para este código. */

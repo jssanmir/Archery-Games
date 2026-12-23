@@ -67,6 +67,16 @@ export interface JugadorReto {
   yo: boolean;
 }
 
+/**
+ * Notificación que pide la app al mandar un mensaje. `avisar`: órdenes de los jugadores (desde 1).
+ * TURNO: les falta su tanda de esta ronda; SIGUIENTE: la de la ronda siguiente (esta ya se resolvió);
+ * RESPUESTA: les falta responder con su secreto; ABANDONO: quien lo manda deja la partida.
+ */
+export interface AvisoReto {
+  aviso: 'TURNO' | 'SIGUIENTE' | 'RESPUESTA' | 'ABANDONO';
+  avisar: number[];
+}
+
 export interface MensajeReto {
   id: number;
   orden: number;
@@ -213,6 +223,16 @@ export class ArcheryTrackApi {
     return this.peticion<PerfilRival>('GET', `/api/rival?${p}`);
   }
 
+  /** Da de alta (o actualiza) este móvil para recibir los avisos de los retos con la app cerrada. */
+  registrarPush(d: { token: string; plataforma: 'ANDROID' | 'IOS'; idioma: string; zona: string | null }): Promise<{ activo: boolean }> {
+    return this.peticion('POST', '/api/push/dispositivos', { ...d, app: 'ARCHERY_GAMES' });
+  }
+
+  /** Al cerrar sesión: este móvil deja de recibir los avisos de la cuenta. */
+  bajaPush(token: string): Promise<void> {
+    return this.peticion('POST', '/api/push/dispositivos/baja', { token });
+  }
+
   crearReto(r: NuevoReto): Promise<Reto> {
     return this.peticion('POST', '/api/retos-juego', r);
   }
@@ -235,9 +255,12 @@ export class ArcheryTrackApi {
     return this.peticion('PUT', `/api/retos-juego/${encodeURIComponent(codigo)}/secreto`, { secreto });
   }
 
-  /** Envía un mensaje de la ronda; repetirlo igual no duplica nada. */
-  enviarMensaje(codigo: string, ronda: number, tipo: string, datos: unknown): Promise<MensajeReto> {
-    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/mensajes`, { ronda, tipo, datos });
+  /**
+   * Envía un mensaje de la ronda; repetirlo igual no duplica nada. `aviso`: notificación push para los
+   * jugadores a los que ahora les toca hacer algo (ArcheryTrack solo la manda si el mensaje es nuevo).
+   */
+  enviarMensaje(codigo: string, ronda: number, tipo: string, datos: unknown, aviso?: AvisoReto): Promise<MensajeReto> {
+    return this.peticion('POST', `/api/retos-juego/${encodeURIComponent(codigo)}/mensajes`, { ronda, tipo, datos, ...aviso });
   }
 
   /** Termina el reto (o lo cancela su creador si aún no había empezado). */
@@ -266,6 +289,7 @@ export class ArcheryTrackApi {
       if (!respuesta.ok) {
         throw new ErrorApi(respuesta.status, (await mensajeDeError(respuesta)) ?? this.i18n.t('api.error', { codigo: respuesta.status }));
       }
+      if (respuesta.status === 204) return undefined as T;
       return (await respuesta.json()) as T;
     };
     let reloj: ReturnType<typeof setTimeout> | undefined;

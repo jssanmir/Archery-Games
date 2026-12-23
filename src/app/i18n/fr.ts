@@ -224,6 +224,11 @@ export const fr: Diccionario = {
     PAREJA: 'paire',
     CARTA_ALTA: 'carte haute',
   },
+  /** Canal de Android de los avisos push de los retos. */
+  push: {
+    canal: 'Défis',
+    canalAyuda: "Te prévient quand c'est ton tour de tirer dans un défi ou quand l'adversaire quitte la partie.",
+  },
   actualizacion: {
     titulo: 'Une nouvelle version est disponible !',
     texto: 'Archery Games a des améliorations prêtes pour toi. Mettre à jour maintenant ? Ta partie et tes parties en attente sont conservées.',
