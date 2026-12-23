@@ -5,7 +5,7 @@
 export const es = {
   comun: {
     idioma: 'Idioma',
-    salir: 'Salir',
+    salir: 'Cerrar sesión',
     volver: 'Volver',
     volverInicio: 'Volver al inicio',
     cancelar: 'Cancelar',

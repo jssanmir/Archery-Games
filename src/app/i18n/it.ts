@@ -4,7 +4,7 @@ import type { Diccionario } from './traductor';
 export const it: Diccionario = {
   comun: {
     idioma: 'Lingua',
-    salir: 'Esci',
+    salir: 'Disconnetti',
     volver: 'Indietro',
     volverInicio: "Torna all'inizio",
     cancelar: 'Annulla',
