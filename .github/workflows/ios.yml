@@ -199,6 +199,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
           permisos=$(codesign -d --entitlements :- "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null)
           grep -q 'com.apple.developer.applesignin' <<< "$permisos" || { echo '::error::La app firmada no lleva «Iniciar sesión con Apple»: actívalo en el identificador com.archerytrack.games (docs/publicar.md)'; exit 1; }
+          grep -q 'aps-environment' <<< "$permisos" || { echo '::error::La app firmada no lleva «Push Notifications» (avisos de los retos): actívalo en el identificador com.archerytrack.games (docs/publicar.md)'; exit 1; }
           # 2) Subir a App Store Connect
           opciones upload > "$RUNNER_TEMP/Subir.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
