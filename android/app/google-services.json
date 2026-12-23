@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "723803339079",
+    "project_id": "archerytrack-cc346",
+    "storage_bucket": "archerytrack-cc346.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:723803339079:android:72c82220c751328c5f7462",
+        "android_client_info": {
+          "package_name": "com.archerytrack.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADfQedSkXQAvuSrjXO6-MR_SjzIUCHW3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:723803339079:android:1529c16104f3d5125f7462",
+        "android_client_info": {
+          "package_name": "com.archerytrack.games"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADfQedSkXQAvuSrjXO6-MR_SjzIUCHW3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
