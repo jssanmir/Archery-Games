@@ -28,6 +28,8 @@ import {
 
 export const TANDA = 'TANDA';
 export const RESPUESTA = 'RESPUESTA';
+/** Quien lo manda deja la partida, que se acaba para todos. */
+export const ABANDONO = 'ABANDONO';
 
 /** Lo que guarda el reto en ArcheryTrack como `config`: la configuración del modo y dónde se tira. */
 export interface ConfigReto {

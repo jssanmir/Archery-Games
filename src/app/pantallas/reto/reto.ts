@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { type Juego, type Valor, anillosImpresos, esValor } from '../../../motores';
+import { Cuenta } from '../../archerytrack/cuenta.service';
 import { Sincronizacion } from '../../archerytrack/sincronizacion.service';
 import { Diana, type Impacto } from '../../componentes/diana/diana';
 import { Marcador } from '../../componentes/marcador/marcador';
@@ -41,8 +42,12 @@ export class RetoPantalla {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
 
+  private readonly cuenta = inject(Cuenta);
+
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
+  /** Ha pulsado abandonar y falta que lo confirme. */
+  protected readonly confirmando = signal(false);
   protected readonly qr = signal<string | null>(null);
   private readonly paso = computed(() => this.partida()?.paso ?? 0);
   /** Flechas de la tanda que estoy apuntando. */
@@ -58,6 +63,12 @@ export class RetoPantalla {
     if (!r || !c) return '';
     const jugadores = r.minJugadores === r.maxJugadores ? r.minJugadores : r.estado === 'ESPERANDO' ? undefined : r.jugadores.length;
     return duracionResumen(this.i18n, r.juego as Juego, jugadores, c.modoEscalera);
+  });
+  protected readonly jugadores = computed(() => this.i18n.lista(this.retos.nombres(), 'y'));
+  /** Con el email: la misma persona puede tener dos cuentas con el mismo nombre. */
+  protected readonly miCuenta = computed(() => {
+    const u = this.cuenta.usuario();
+    return u ? `${u.nombre} (${u.email})` : '';
   });
   protected readonly soyCreador = computed(() => this.reto()?.miOrden === 1);
   protected readonly faltan = computed(() => {
@@ -204,6 +215,12 @@ export class RetoPantalla {
   /** Elimina el reto sin empezar o el duelo a medias contra Alicia (no se guarda ni cuenta para la revancha). */
   protected async cancelar(): Promise<void> {
     if (await this.retos.cancelar()) await this.router.navigate(['/']);
+  }
+
+  /** Deja la partida entre móviles: se acaba para todos. */
+  protected async abandonar(): Promise<void> {
+    if (await this.retos.abandonar()) await this.router.navigate(['/']);
+    else this.confirmando.set(false);
   }
 
   protected async enviar(): Promise<void> {

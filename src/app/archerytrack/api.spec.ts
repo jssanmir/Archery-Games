@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ArcheryTrackApi, ErrorApi } from './api';
+import { ArcheryTrackApi, ESPERA_MS, ErrorApi } from './api';
 
 const respuesta = (estado: number, cuerpo: unknown) =>
   new Response(JSON.stringify(cuerpo), { status: estado, headers: { 'Content-Type': 'application/json' } });
@@ -66,5 +66,18 @@ describe('ArcheryTrackApi', () => {
     const e = await api.yo().catch((x) => x);
     expect(e.estado).toBe(0);
     expect(e.temporal).toBe(true);
+  });
+
+  it('una petición que no contesta nunca acaba como sin conexión', async () => {
+    vi.useFakeTimers();
+    try {
+      const f = vi.fn().mockReturnValue(new Promise(() => {}));
+      const error = new ArcheryTrackApi('', f, () => 'tok').verReto('ABC234').catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(ESPERA_MS);
+      expect(await error).toMatchObject({ estado: 0 });
+      expect(f.mock.calls[0]![1].signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

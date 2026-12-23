@@ -4,7 +4,7 @@ import type { Diccionario } from './traductor';
 export const fr: Diccionario = {
   comun: {
     idioma: 'Langue',
-    salir: 'Quitter',
+    salir: 'Déconnexion',
     volver: 'Retour',
     volverInicio: "Retour à l'accueil",
     cancelar: 'Annuler',
@@ -79,7 +79,7 @@ export const fr: Diccionario = {
     error: 'Erreur {codigo}',
   },
   inicio: {
-    retoAbierto: 'Tu as un défi en cours.',
+    retoAbierto: '{n, plural, one {Tu as un défi en cours.} other {Tu as # défis en cours.}}',
     volverAlReto: 'Revenir au défi {codigo}',
     teHanRetado: "On t'a défié ?",
     escanea: 'Scanne le QR code sur le téléphone de la personne qui te défie ou tape son code.',
@@ -131,6 +131,15 @@ export const fr: Diccionario = {
     empezar: 'Commencer',
     cancelar: 'Annuler le défi',
     cancelarDuelo: 'Annuler le duel',
+    codigoReto: 'Défi {codigo}',
+    salirYVolver: 'Quitter et revenir plus tard',
+    abandonar: 'Abandonner la partie',
+    abandonarAviso: 'Si tu abandonnes, la partie se termine pour tout le monde et n’est pas enregistrée.',
+    abandonarSi: 'Oui, abandonner',
+    seguirJugando: 'Continuer à jouer',
+    abandonadaPor: '{nombre} a abandonné la partie. Elle n’est pas enregistrée.',
+    abandonada: 'La partie a été abandonnée. Elle n’est pas enregistrée.',
+    otraCuenta: 'Cette partie se joue entre {jugadores}. Le compte actif est {cuenta}, qui n’y participe pas : connecte-toi avec le compte utilisé pour la rejoindre.',
     empiezaCreador: '{nombre} lancera la partie quand tout le monde sera là.',
     caducado: "Ce défi a expiré avant de commencer. Crées-en un autre.",
     cancelado: 'Ce défi a été annulé.',

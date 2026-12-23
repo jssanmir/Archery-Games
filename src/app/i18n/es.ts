@@ -5,7 +5,7 @@
 export const es = {
   comun: {
     idioma: 'Idioma',
-    salir: 'Salir',
+    salir: 'Cerrar sesión',
     volver: 'Volver',
     volverInicio: 'Volver al inicio',
     cancelar: 'Cancelar',
@@ -82,7 +82,7 @@ export const es = {
     error: 'Error {codigo}',
   },
   inicio: {
-    retoAbierto: 'Tienes un reto abierto.',
+    retoAbierto: '{n, plural, one {Tienes un reto abierto.} other {Tienes # retos abiertos.}}',
     volverAlReto: 'Volver al reto {codigo}',
     teHanRetado: '¿Te han retado?',
     escanea: 'Escanea el QR del móvil de quien te reta o escribe su código.',
@@ -134,6 +134,15 @@ export const es = {
     empezar: 'Empezar',
     cancelar: 'Cancelar el reto',
     cancelarDuelo: 'Cancelar el duelo',
+    codigoReto: 'Reto {codigo}',
+    salirYVolver: 'Salir y volver luego',
+    abandonar: 'Abandonar la partida',
+    abandonarAviso: 'Si abandonas, la partida se acaba para todos y no se guarda.',
+    abandonarSi: 'Sí, abandonar',
+    seguirJugando: 'Seguir jugando',
+    abandonadaPor: '{nombre} ha abandonado la partida. No se guarda.',
+    abandonada: 'La partida se abandonó. No se guarda.',
+    otraCuenta: 'Esta partida la juegan {jugadores}. Has entrado como {cuenta}, que no está en ella: entra con la cuenta con la que te uniste.',
     empiezaCreador: 'Empieza {nombre} cuando estéis todos.',
     caducado: 'Este reto ha caducado sin empezar. Crea otro.',
     cancelado: 'Este reto se canceló.',

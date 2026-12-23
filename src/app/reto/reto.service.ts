@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { almacenLocal } from '../almacen';
 import { type ArcheryTrackApi, ErrorApi, type MensajeReto, type Reto } from '../archerytrack/api';
 import { type NivelAlicia, nivelAlicia } from '../alicia/alicia';
@@ -8,6 +8,7 @@ import { Sincronizacion } from '../archerytrack/sincronizacion.service';
 import { I18n } from '../i18n/i18n.service';
 import { batalla } from '../../motores';
 import {
+  ABANDONO,
   type ConfigReto,
   type FlechaReto,
   RESPUESTA,
@@ -36,6 +37,9 @@ function servidorLocal(l: RetosLocales): ServidorRetos {
 /** Cada cuánto se preguntan los mensajes nuevos mientras se juega o se espera. */
 export const CADA_MS = 2500;
 
+/** Retos abiertos que recuerda el móvil. */
+const MAX_ABIERTOS = 5;
+
 /**
  * El reto en curso en este móvil: lo crea o se une, lee los mensajes de los demás cada pocos segundos,
  * manda las tandas y las respuestas con el secreto propio y, al acabar, sube la partida a ArcheryTrack.
@@ -45,7 +49,8 @@ export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
   private readonly i18n = inject(I18n);
   private readonly sincronizacion = inject(Sincronizacion);
-  private readonly ultimo = almacenLocal('ag.reto');
+  /** Códigos separados por comas (las versiones anteriores guardaban solo uno). */
+  private readonly guardados = almacenLocal('ag.reto');
   private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
   private readonly servidorLocal = servidorLocal(this.locales);
 
@@ -58,6 +63,8 @@ export class RetoEnCurso {
   private subida = false;
   /** Código que se está siguiendo en pantalla; null al salir (lo que llegue después se descarta). */
   private siguiendo: string | null = null;
+  /** Número de la última consulta: al volver a preguntar, lo que conteste una anterior ya no cuenta. */
+  private consulta = 0;
 
   readonly config = computed(() => (this.reto()?.config ?? null) as ConfigReto | null);
   /** Mi índice en el motor (desde 0). */
@@ -72,11 +79,19 @@ export class RetoEnCurso {
     if (!r || !c || r.estado === 'ESPERANDO' || r.estado === 'CADUCADO' || r.estado === 'CANCELADO') return null;
     return reconstruir(c, r.jugadores.length, this.mensajes());
   });
+  /** La partida se acabó sin ganador porque alguien la dejó (`nombre`: quién, si se sabe); null si no. */
+  readonly abandonada = computed<{ nombre: string | null } | null>(() => {
+    const p = this.partida();
+    if (!p || p.estado.fase === 'TERMINADA') return null;
+    const m = this.mensajes().find((x) => x.tipo === ABANDONO);
+    if (!m && this.reto()?.estado !== 'TERMINADO') return null;
+    return { nombre: (m && this.nombres()[m.orden - 1]) ?? null };
+  });
   /** Me toca mandar mi tanda en este paso. */
   readonly meToca = computed(() => {
     const p = this.partida();
     const yo = this.yo();
-    return !!p && yo !== null && p.faltanTandas.includes(yo);
+    return !!p && !this.abandonada() && yo !== null && p.faltanTandas.includes(yo);
   });
 
   /** Nivel de Alicia si el reto en curso es un duelo contra ella; null si es un reto entre móviles. */
@@ -85,9 +100,23 @@ export class RetoEnCurso {
     return r ? this.locales.nivel(r.codigo) : null;
   });
 
-  /** Código del último reto abierto en este móvil, para volver a él. */
-  ultimoCodigo(): string | null {
-    return this.ultimo.leer() || null;
+  constructor() {
+    if (typeof document === 'undefined') return;
+    // Al desbloquear el móvil o recuperar la red se pregunta ya, sin esperar a una consulta que quizá se perdió
+    const alVolver = () => {
+      if (this.siguiendo && document.visibilityState === 'visible') void this.refrescar(this.siguiendo);
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    window.addEventListener('online', alVolver);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', alVolver);
+      window.removeEventListener('online', alVolver);
+    });
+  }
+
+  /** Códigos de los retos que siguen abiertos en este móvil, para volver a ellos: primero el último. */
+  abiertos(): string[] {
+    return (this.guardados.leer() ?? '').split(',').filter(Boolean);
   }
 
   /** Crea el reto; `jugadores` fija cuántos (Escalera: 2 o 4); si no, los que admita el modo. */
@@ -125,7 +154,7 @@ export class RetoEnCurso {
       this.mensajes.set([]);
     }
     this.siguiendo = codigo;
-    this.ultimo.escribir(codigo);
+    this.guardados.escribir([codigo, ...this.abiertos().filter((c) => c !== codigo)].slice(0, MAX_ABIERTOS).join(','));
     await this.refrescar(codigo);
   }
 
@@ -136,21 +165,23 @@ export class RetoEnCurso {
   }
 
   /**
-   * El reto que quedó abierto en este móvil, si sigue vivo: olvida los que se cancelaron, caducaron o ya no
-   * existen. Sin conexión no se sabe, y se conserva.
+   * Los retos que quedaron abiertos en este móvil y siguen vivos: olvida los que se cancelaron, caducaron o ya
+   * no existen. Sin conexión no se sabe, y se conservan.
    */
-  async comprobarUltimo(): Promise<string | null> {
-    const codigo = this.ultimoCodigo();
-    if (!codigo) return null;
-    let vivo = true;
-    try {
-      const { estado } = await this.servidor(codigo).verReto(codigo);
-      vivo = estado !== 'CANCELADO' && estado !== 'CADUCADO';
-    } catch (e) {
-      vivo = !noExiste(e);
-    }
-    if (!vivo) this.olvidar(codigo);
-    return this.ultimoCodigo();
+  async comprobarAbiertos(): Promise<string[]> {
+    await Promise.all(
+      this.abiertos().map(async (codigo) => {
+        let vivo = true;
+        try {
+          const { estado } = await this.servidor(codigo).verReto(codigo);
+          vivo = estado !== 'CANCELADO' && estado !== 'CADUCADO';
+        } catch (e) {
+          vivo = !noExiste(e);
+        }
+        if (!vivo) this.olvidar(codigo);
+      }),
+    );
+    return this.abiertos();
   }
 
   async empezar(): Promise<void> {
@@ -185,6 +216,41 @@ export class RetoEnCurso {
     return hecho;
   }
 
+  /**
+   * Deja una partida entre móviles ya empezada, que se acaba para todos sin guardarse. Devuelve false si no se
+   * pudo (sin conexión) o si ya se había acabado: entonces la pantalla enseña cómo quedó.
+   */
+  async abandonar(): Promise<boolean> {
+    const r = this.reto();
+    const p = this.partida();
+    if (!r || !p) return false;
+    let hecho = false;
+    await this.accion(async () => {
+      const servidor = this.servidor(r.codigo);
+      try {
+        await servidor.enviarMensaje(r.codigo, p.paso, ABANDONO, { paso: p.paso });
+        // Con el mensaje los demás ya lo saben: si esto falla, el reto caduca solo
+        await servidor.terminarReto(r.codigo).catch(() => undefined);
+        hecho = true;
+      } catch (e) {
+        if (noExiste(e)) {
+          hecho = true;
+        } else if (e instanceof ErrorApi && e.estado === 409) {
+          // Ya no admite mensajes: se acabó, la dejó otro o caducó (y entonces aún figura en juego)
+          await this.refrescar(r.codigo);
+          hecho = this.reto()?.estado === 'EN_JUEGO' && !this.abandonada();
+        } else {
+          throw e;
+        }
+      }
+    });
+    if (hecho) {
+      this.cerrar();
+      this.olvidar(r.codigo);
+    }
+    return hecho;
+  }
+
   async enviarTanda(flechas: FlechaReto[]): Promise<void> {
     const r = this.reto();
     const p = this.partida();
@@ -193,22 +259,25 @@ export class RetoEnCurso {
       const m = await this.servidor(r.codigo).enviarMensaje(r.codigo, p.paso, TANDA, { flechas });
       this.añadir([m]);
     });
-    await this.alDia();
+    // Si falla la red, lo repite la siguiente consulta
+    await this.alDia().catch(() => undefined);
   }
 
   private async refrescar(codigo: string): Promise<void> {
     if (this.temporizador) clearTimeout(this.temporizador);
+    const consulta = ++this.consulta;
+    const vigente = () => this.siguiendo === codigo && this.consulta === consulta;
     try {
       const desde = this.leidoHasta();
       const r = await this.servidor(codigo).verReto(codigo, desde);
-      if (this.siguiendo !== codigo) return;
+      if (!vigente()) return;
       this.poner(r, [...this.mensajes(), ...r.mensajes]);
       this.error.set(null);
       await this.alDia();
       // Ya no está abierto (y si se jugó, alDia ha dejado la partida lista para subir)
-      if (r.estado !== 'ESPERANDO' && r.estado !== 'EN_JUEGO') this.olvidar(codigo);
+      if ((r.estado !== 'ESPERANDO' && r.estado !== 'EN_JUEGO') || this.abandonada()) this.olvidar(codigo);
     } catch (e) {
-      if (this.siguiendo !== codigo) return;
+      if (!vigente()) return;
       if (noExiste(e)) {
         // Quien lo creó lo canceló o caducó: ya no está en ArcheryTrack
         this.olvidar(codigo);
@@ -219,7 +288,7 @@ export class RetoEnCurso {
       }
       this.error.set(e instanceof Error ? e.message : String(e));
     }
-    if (this.siguiendo !== codigo) return;
+    if (!vigente() || this.abandonada()) return;
     const estado = this.reto()?.estado;
     if (estado === 'ESPERANDO' || estado === 'EN_JUEGO') {
       this.temporizador = setTimeout(() => void this.refrescar(codigo), CADA_MS);
@@ -232,7 +301,7 @@ export class RetoEnCurso {
     const c = this.config();
     const yo = this.yo();
     const p = this.partida();
-    if (!r || !c || yo === null || !p || r.estado === 'CANCELADO') return;
+    if (!r || !c || yo === null || !p || r.estado === 'CANCELADO' || this.abandonada()) return;
     if (c.juego === 'BATALLA_NAVAL' && r.miSecreto == null && p.estado.juego === 'BATALLA_NAVAL') {
       const secreto = batalla.crearSecreto(p.estado, (Math.random() * 2 ** 32) >>> 0);
       try {
@@ -264,16 +333,17 @@ export class RetoEnCurso {
 
   /** Deja de ofrecer «Volver al reto» para este código. */
   private olvidar(codigo: string): void {
-    if (this.ultimoCodigo() === codigo) this.ultimo.escribir('');
+    this.guardados.escribir(this.abiertos().filter((c) => c !== codigo).join(','));
   }
 
   /**
-   * Id desde el que pedir mensajes: el último de los pasos ya resueltos. El paso en curso se pide entero cada
-   * vez, porque la tanda de un rival puede tener un id menor que la propia (ya guardada) y no haberse leído aún.
+   * Id desde el que pedir mensajes. El paso en curso se pide entero cada vez, porque la tanda de un rival puede
+   * tener un id menor que la propia (ya guardada) y no haberse leído aún. También el anterior: quien abandona
+   * puede ir un paso por detrás.
    */
   private leidoHasta(): number {
     const paso = this.partida()?.paso ?? 0;
-    return this.mensajes().reduce((id, m) => (m.ronda < paso ? Math.max(id, m.id) : id), 0);
+    return this.mensajes().reduce((id, m) => (m.ronda < paso - 1 ? Math.max(id, m.id) : id), 0);
   }
 
   private servidor(codigo: string): ServidorRetos {

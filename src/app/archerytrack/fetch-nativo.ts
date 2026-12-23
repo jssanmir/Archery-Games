@@ -4,7 +4,7 @@
  * al API van por el HTTP nativo de Capacitor (`CapacitorHttp`), que no pasa por CORS.
  */
 import { Capacitor, CapacitorHttp, type HttpOptions, type HttpResponse } from '@capacitor/core';
-import type { Fetch } from './api';
+import { ESPERA_MS, type Fetch } from './api';
 
 /** Lo que se usa de CapacitorHttp (aparte para poder sustituirlo en los tests). */
 export type PeticionNativa = (opciones: HttpOptions) => Promise<HttpResponse>;
@@ -22,6 +22,9 @@ export function fetchNativo(peticion: PeticionNativa = (o) => CapacitorHttp.requ
       headers,
       data: cuerpo === undefined ? undefined : json ? JSON.parse(cuerpo) : cuerpo,
       responseType: 'text',
+      // Por defecto iOS espera 10 minutos, y las peticiones perdidas ocupan las conexiones
+      connectTimeout: ESPERA_MS,
+      readTimeout: ESPERA_MS,
     });
     // CapacitorHttp ya convierte las respuestas JSON en objeto: se vuelven a texto para `Response`
     const texto = r.data == null ? '' : typeof r.data === 'string' ? r.data : JSON.stringify(r.data);

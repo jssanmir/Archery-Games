@@ -11,6 +11,10 @@
   top: 0;
   z-index: 1;
 }
+.barra-app .enlace {
+  flex: none;
+  white-space: nowrap;
+}
 .marca {
   font-weight: 800;
   color: var(--acento);

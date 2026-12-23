@@ -4,7 +4,7 @@ import type { Diccionario } from './traductor';
 export const ca: Diccionario = {
   comun: {
     idioma: 'Idioma',
-    salir: 'Surt',
+    salir: 'Tanca la sessió',
     volver: 'Torna',
     volverInicio: "Torna a l'inici",
     cancelar: 'Cancel·la',
@@ -79,7 +79,7 @@ export const ca: Diccionario = {
     error: 'Error {codigo}',
   },
   inicio: {
-    retoAbierto: 'Tens un repte obert.',
+    retoAbierto: '{n, plural, one {Tens un repte obert.} other {Tens # reptes oberts.}}',
     volverAlReto: 'Torna al repte {codigo}',
     teHanRetado: "T'han reptat?",
     escanea: 'Escaneja el QR del mòbil de qui et repta o escriu el seu codi.',
@@ -131,6 +131,15 @@ export const ca: Diccionario = {
     empezar: 'Comença',
     cancelar: 'Cancel·la el repte',
     cancelarDuelo: 'Cancel·la el duel',
+    codigoReto: 'Repte {codigo}',
+    salirYVolver: 'Surt i torna després',
+    abandonar: 'Abandona la partida',
+    abandonarAviso: 'Si abandones, la partida s’acaba per a tothom i no es desa.',
+    abandonarSi: 'Sí, abandona',
+    seguirJugando: 'Continua jugant',
+    abandonadaPor: '{nombre} ha abandonat la partida. No es desa.',
+    abandonada: 'La partida es va abandonar. No es desa.',
+    otraCuenta: 'Aquesta partida la juguen {jugadores}. Has entrat com a {cuenta}, que no hi és: entra amb el compte amb què t’hi vas unir.',
     empiezaCreador: '{nombre} començarà quan hi sigueu tots.',
     caducado: "Aquest repte ha caducat sense començar. Crea'n un altre.",
     cancelado: 'Aquest repte es va cancel·lar.',

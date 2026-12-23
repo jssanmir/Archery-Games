@@ -4,7 +4,7 @@ import type { Diccionario } from './traductor';
 export const it: Diccionario = {
   comun: {
     idioma: 'Lingua',
-    salir: 'Esci',
+    salir: 'Disconnetti',
     volver: 'Indietro',
     volverInicio: "Torna all'inizio",
     cancelar: 'Annulla',
@@ -79,7 +79,7 @@ export const it: Diccionario = {
     error: 'Errore {codigo}',
   },
   inicio: {
-    retoAbierto: 'Hai una sfida aperta.',
+    retoAbierto: '{n, plural, one {Hai una sfida aperta.} other {Hai # sfide aperte.}}',
     volverAlReto: 'Torna alla sfida {codigo}',
     teHanRetado: 'Ti hanno sfidato?',
     escanea: 'Scansiona il QR sul telefono di chi ti sfida o scrivi il suo codice.',
@@ -131,6 +131,15 @@ export const it: Diccionario = {
     empezar: 'Inizia',
     cancelar: 'Annulla la sfida',
     cancelarDuelo: 'Annulla il duello',
+    codigoReto: 'Sfida {codigo}',
+    salirYVolver: 'Esci e torna più tardi',
+    abandonar: 'Abbandona la partita',
+    abandonarAviso: 'Se abbandoni, la partita finisce per tutti e non viene salvata.',
+    abandonarSi: 'Sì, abbandona',
+    seguirJugando: 'Continua a giocare',
+    abandonadaPor: '{nombre} ha abbandonato la partita. Non viene salvata.',
+    abandonada: 'La partita è stata abbandonata. Non viene salvata.',
+    otraCuenta: 'Questa partita è tra {jugadores}. Hai effettuato l’accesso come {cuenta}, che non partecipa: accedi con l’account usato per partecipare.',
     empiezaCreador: '{nombre} darà il via quando ci sarete tutti.',
     caducado: "Questa sfida è scaduta prima di iniziare. Creane un'altra.",
     cancelado: 'Questa sfida è stata annullata.',
