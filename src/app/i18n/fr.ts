@@ -79,7 +79,7 @@ export const fr: Diccionario = {
     error: 'Erreur {codigo}',
   },
   inicio: {
-    retoAbierto: 'Tu as un défi en cours.',
+    retoAbierto: '{n, plural, one {Tu as un défi en cours.} other {Tu as # défis en cours.}}',
     volverAlReto: 'Revenir au défi {codigo}',
     teHanRetado: "On t'a défié ?",
     escanea: 'Scanne le QR code sur le téléphone de la personne qui te défie ou tape son code.',
@@ -131,6 +131,7 @@ export const fr: Diccionario = {
     empezar: 'Commencer',
     cancelar: 'Annuler le défi',
     cancelarDuelo: 'Annuler le duel',
+    codigoReto: 'Défi {codigo}',
     salirYVolver: 'Quitter et revenir plus tard',
     abandonar: 'Abandonner la partie',
     abandonarAviso: 'Si tu abandonnes, la partie se termine pour tout le monde et n’est pas enregistrée.',

@@ -79,7 +79,7 @@ export const it: Diccionario = {
     error: 'Errore {codigo}',
   },
   inicio: {
-    retoAbierto: 'Hai una sfida aperta.',
+    retoAbierto: '{n, plural, one {Hai una sfida aperta.} other {Hai # sfide aperte.}}',
     volverAlReto: 'Torna alla sfida {codigo}',
     teHanRetado: 'Ti hanno sfidato?',
     escanea: 'Scansiona il QR sul telefono di chi ti sfida o scrivi il suo codice.',
@@ -131,6 +131,7 @@ export const it: Diccionario = {
     empezar: 'Inizia',
     cancelar: 'Annulla la sfida',
     cancelarDuelo: 'Annulla il duello',
+    codigoReto: 'Sfida {codigo}',
     salirYVolver: 'Esci e torna più tardi',
     abandonar: 'Abbandona la partita',
     abandonarAviso: 'Se abbandoni, la partita finisce per tutti e non viene salvata.',

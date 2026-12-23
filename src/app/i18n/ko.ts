@@ -78,7 +78,7 @@ export const ko: Diccionario = {
     error: '오류 {codigo}',
   },
   inicio: {
-    retoAbierto: '진행 중인 도전이 있어요.',
+    retoAbierto: '{n, plural, other {진행 중인 도전이 #개 있어요.}}',
     volverAlReto: '도전 {codigo}(으)로 돌아가기',
     teHanRetado: '도전을 받았나요?',
     escanea: '도전한 사람의 휴대폰에 있는 QR 코드를 스캔하거나 코드를 입력하세요.',
@@ -130,6 +130,7 @@ export const ko: Diccionario = {
     empezar: '시작',
     cancelar: '도전 취소',
     cancelarDuelo: '대결 취소',
+    codigoReto: '도전 {codigo}',
     salirYVolver: '나갔다가 나중에 돌아오기',
     abandonar: '경기 포기',
     abandonarAviso: '포기하면 모두의 경기가 끝나고 저장되지 않아요.',

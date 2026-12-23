@@ -42,7 +42,7 @@ export class RetoPantalla {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
 
-  protected readonly cuenta = inject(Cuenta);
+  private readonly cuenta = inject(Cuenta);
 
   protected readonly reto = this.retos.reto;
   protected readonly partida = this.retos.partida;
@@ -65,6 +65,11 @@ export class RetoPantalla {
     return duracionResumen(this.i18n, r.juego as Juego, jugadores, c.modoEscalera);
   });
   protected readonly jugadores = computed(() => this.i18n.lista(this.retos.nombres(), 'y'));
+  /** Con el email: la misma persona puede tener dos cuentas con el mismo nombre. */
+  protected readonly miCuenta = computed(() => {
+    const u = this.cuenta.usuario();
+    return u ? `${u.nombre} (${u.email})` : '';
+  });
   protected readonly soyCreador = computed(() => this.reto()?.miOrden === 1);
   protected readonly faltan = computed(() => {
     const r = this.reto();

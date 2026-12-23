@@ -37,6 +37,9 @@ function servidorLocal(l: RetosLocales): ServidorRetos {
 /** Cada cuánto se preguntan los mensajes nuevos mientras se juega o se espera. */
 export const CADA_MS = 2500;
 
+/** Retos abiertos que recuerda el móvil. */
+const MAX_ABIERTOS = 5;
+
 /**
  * El reto en curso en este móvil: lo crea o se une, lee los mensajes de los demás cada pocos segundos,
  * manda las tandas y las respuestas con el secreto propio y, al acabar, sube la partida a ArcheryTrack.
@@ -46,7 +49,8 @@ export class RetoEnCurso {
   private readonly cuenta = inject(Cuenta);
   private readonly i18n = inject(I18n);
   private readonly sincronizacion = inject(Sincronizacion);
-  private readonly ultimo = almacenLocal('ag.reto');
+  /** Códigos separados por comas (las versiones anteriores guardaban solo uno). */
+  private readonly guardados = almacenLocal('ag.reto');
   private readonly locales = new RetosLocales(almacenLocal('ag.alicia.duelos'), almacenLocal('ag.alicia.ultimo'));
   private readonly servidorLocal = servidorLocal(this.locales);
 
@@ -110,9 +114,9 @@ export class RetoEnCurso {
     });
   }
 
-  /** Código del último reto abierto en este móvil, para volver a él. */
-  ultimoCodigo(): string | null {
-    return this.ultimo.leer() || null;
+  /** Códigos de los retos que siguen abiertos en este móvil, para volver a ellos: primero el último. */
+  abiertos(): string[] {
+    return (this.guardados.leer() ?? '').split(',').filter(Boolean);
   }
 
   /** Crea el reto; `jugadores` fija cuántos (Escalera: 2 o 4); si no, los que admita el modo. */
@@ -150,7 +154,7 @@ export class RetoEnCurso {
       this.mensajes.set([]);
     }
     this.siguiendo = codigo;
-    this.ultimo.escribir(codigo);
+    this.guardados.escribir([codigo, ...this.abiertos().filter((c) => c !== codigo)].slice(0, MAX_ABIERTOS).join(','));
     await this.refrescar(codigo);
   }
 
@@ -161,21 +165,23 @@ export class RetoEnCurso {
   }
 
   /**
-   * El reto que quedó abierto en este móvil, si sigue vivo: olvida los que se cancelaron, caducaron o ya no
-   * existen. Sin conexión no se sabe, y se conserva.
+   * Los retos que quedaron abiertos en este móvil y siguen vivos: olvida los que se cancelaron, caducaron o ya
+   * no existen. Sin conexión no se sabe, y se conservan.
    */
-  async comprobarUltimo(): Promise<string | null> {
-    const codigo = this.ultimoCodigo();
-    if (!codigo) return null;
-    let vivo = true;
-    try {
-      const { estado } = await this.servidor(codigo).verReto(codigo);
-      vivo = estado !== 'CANCELADO' && estado !== 'CADUCADO';
-    } catch (e) {
-      vivo = !noExiste(e);
-    }
-    if (!vivo) this.olvidar(codigo);
-    return this.ultimoCodigo();
+  async comprobarAbiertos(): Promise<string[]> {
+    await Promise.all(
+      this.abiertos().map(async (codigo) => {
+        let vivo = true;
+        try {
+          const { estado } = await this.servidor(codigo).verReto(codigo);
+          vivo = estado !== 'CANCELADO' && estado !== 'CADUCADO';
+        } catch (e) {
+          vivo = !noExiste(e);
+        }
+        if (!vivo) this.olvidar(codigo);
+      }),
+    );
+    return this.abiertos();
   }
 
   async empezar(): Promise<void> {
@@ -327,7 +333,7 @@ export class RetoEnCurso {
 
   /** Deja de ofrecer «Volver al reto» para este código. */
   private olvidar(codigo: string): void {
-    if (this.ultimoCodigo() === codigo) this.ultimo.escribir('');
+    this.guardados.escribir(this.abiertos().filter((c) => c !== codigo).join(','));
   }
 
   /**

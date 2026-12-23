@@ -82,7 +82,7 @@ export const es = {
     error: 'Error {codigo}',
   },
   inicio: {
-    retoAbierto: 'Tienes un reto abierto.',
+    retoAbierto: '{n, plural, one {Tienes un reto abierto.} other {Tienes # retos abiertos.}}',
     volverAlReto: 'Volver al reto {codigo}',
     teHanRetado: '¿Te han retado?',
     escanea: 'Escanea el QR del móvil de quien te reta o escribe su código.',
@@ -134,6 +134,7 @@ export const es = {
     empezar: 'Empezar',
     cancelar: 'Cancelar el reto',
     cancelarDuelo: 'Cancelar el duelo',
+    codigoReto: 'Reto {codigo}',
     salirYVolver: 'Salir y volver luego',
     abandonar: 'Abandonar la partida',
     abandonarAviso: 'Si abandonas, la partida se acaba para todos y no se guarda.',

@@ -12,10 +12,12 @@ import { RetoEnCurso } from '../../reto/reto.service';
   selector: 'app-inicio',
   imports: [RouterLink, SelectorIdioma, TPipe],
   template: `
-    @if (pendiente(); as c) {
+    @if (abiertos().length; as n) {
       <section class="tarjeta aviso">
-        <p>{{ 'inicio.retoAbierto' | t }}</p>
-        <a class="boton principal grande" [routerLink]="['/reto', c]">{{ 'inicio.volverAlReto' | t: { codigo: c } }}</a>
+        <p>{{ 'inicio.retoAbierto' | t: { n } }}</p>
+        @for (c of abiertos(); track c) {
+          <a class="boton principal grande abierto" [routerLink]="['/reto', c]">{{ 'inicio.volverAlReto' | t: { codigo: c } }}</a>
+        }
       </section>
     }
     <section class="tarjeta">
@@ -46,6 +48,9 @@ import { RetoEnCurso } from '../../reto/reto.service';
     </p>
   `,
   styles: `
+    .abierto + .abierto {
+      margin-top: 8px;
+    }
     .modos {
       list-style: none;
       padding: 0;
@@ -80,10 +85,10 @@ export class Inicio {
   /** Apple y Google piden poder iniciar el borrado de la cuenta desde la app. */
   protected readonly eliminarCuenta = `${environment.webArcheryTrack}/eliminar-cuenta`;
   private readonly retos = inject(RetoEnCurso);
-  protected readonly pendiente = signal(this.retos.ultimoCodigo());
+  protected readonly abiertos = signal(this.retos.abiertos());
 
   constructor() {
-    void this.retos.comprobarUltimo().then((c) => this.pendiente.set(c));
+    void this.retos.comprobarAbiertos().then((c) => this.abiertos.set(c));
   }
 
   /** Gráfico de la tarjeta (public/modos, dibujado en scripts/modos). */
