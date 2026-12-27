@@ -1,0 +1,35 @@
+<es-ES>
+Novedades:
+• Tu sesión se queda abierta: entra una vez y no tendrás que volver a iniciar sesión hasta que tú la cierres.
+• Sin conexión también sigues dentro de tu cuenta.
+</es-ES>
+<en-US>
+What's new:
+• You stay signed in: sign in once and you won't have to do it again until you sign out.
+• You also stay in your account when you're offline.
+</en-US>
+<ca>
+Novetats:
+• La teva sessió es queda oberta: entra una vegada i no hauràs de tornar a iniciar sessió fins que tu la tanquis.
+• Sense connexió també continues dins del teu compte.
+</ca>
+<fr-FR>
+Nouveautés :
+• Votre session reste ouverte : connectez-vous une fois et vous n'aurez plus à le faire tant que vous ne vous déconnectez pas.
+• Même sans connexion, vous restez dans votre compte.
+</fr-FR>
+<it-IT>
+Novità:
+• Resti connesso: accedi una volta e non dovrai rifarlo finché non esci tu.
+• Anche senza connessione resti nel tuo account.
+</it-IT>
+<de-DE>
+Neu:
+• Du bleibst angemeldet: Melde dich einmal an und du musst es erst wieder tun, wenn du dich selbst abmeldest.
+• Auch ohne Verbindung bleibst du in deinem Konto.
+</de-DE>
+<ko-KR>
+새로운 기능:
+• 로그인이 유지됩니다. 한 번 로그인하면 직접 로그아웃할 때까지 다시 로그인할 필요가 없습니다.
+• 인터넷 연결이 없어도 계정이 유지됩니다.
+</ko-KR>

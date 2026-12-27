@@ -174,9 +174,9 @@ export class ArcheryTrackApi {
     return this.peticion('POST', '/api/auth/apple', { idToken, nombre: nombre?.slice(0, 100) ?? null, rol: 'ARQUERO', recordar }, false);
   }
 
-  /** Token nuevo antes de que caduque el actual. */
+  /** Cambia el token por uno que no caduca (10 años): la sesión sigue hasta que se cierra a mano. */
   renovar(): Promise<Autenticacion> {
-    return this.peticion('POST', '/api/auth/renovar');
+    return this.peticion('POST', '/api/auth/renovar?permanente=true');
   }
 
   yo(): Promise<UsuarioArcheryTrack> {
