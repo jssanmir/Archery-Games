@@ -12,6 +12,7 @@ const config: CapacitorConfig = {
     includePlugins: [
       '@capacitor/app',
       '@capacitor/browser',
+      '@capacitor/preferences',
       '@capacitor/push-notifications',
       '@capawesome/capacitor-app-update',
       '@capgo/capacitor-social-login',

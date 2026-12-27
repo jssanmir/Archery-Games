@@ -22,7 +22,10 @@ export class App {
   private readonly push = inject(Push);
 
   constructor() {
+    const conSesion = !!this.cuenta.usuario();
     void this.cuenta.comprobar().then(() => {
+      // ArcheryTrack ha rechazado la sesión: hay que volver a entrar
+      if (conSesion && !this.cuenta.usuario()) void this.router.navigateByUrl('/entrar');
       void this.sincronizacion.procesar();
       // Avisos de los retos con la app cerrada (solo si ya dio permiso: se pide al crear o unirse a un reto)
       void this.push.iniciar();
