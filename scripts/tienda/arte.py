@@ -2,7 +2,8 @@
 """Capturas con titular a partir de las de la app (docs/tienda/capturas-app/<idioma>, sacadas
 con scripts/tienda/capturas.mjs). El icono y el gráfico destacado salen de scripts/tienda/arte.mjs.
 
-- docs/google-play/ficha/capturas-<idioma>/ (1080 x 1920) y docs/app-store/capturas-<idioma>/ (1320 x 2868),
+- docs/google-play/ficha/capturas-<idioma>/ (1080 x 1920) y docs/app-store/capturas-<idioma>/ (1320 x 2868, iPhone de 6,9"),
+  y docs/app-store/capturas-6.3/<idioma>/ (1206 x 2622, iPhone de 6,1" y 6,3"; no se guardan en el repositorio),
   en JPEG (las dos tiendas lo admiten), con un titular arriba (textos en scripts/tienda/textos-capturas.json)
 
     python3 scripts/tienda/arte.py          (necesita Pillow y las fuentes fonts-inter y fonts-noto-cjk)
@@ -95,7 +96,8 @@ def capturas() -> None:
     textos = json.loads((RAIZ / 'scripts/tienda/textos-capturas.json').read_text(encoding='utf-8'))
     for idioma, titulares in textos.items():
         for carpeta, (ancho, alto) in ((PLAY / f'capturas-{idioma}', (1080, 1920)),
-                                       (APPLE / f'capturas-{idioma}', (1320, 2868))):
+                                       (APPLE / f'capturas-{idioma}', (1320, 2868)),
+                                       (APPLE / f'capturas-6.3/{idioma}', (1206, 2622))):
             carpeta.mkdir(parents=True, exist_ok=True)
             for nombre, titular in titulares.items():
                 with Image.open(CAPTURAS / idioma.split('-')[0] / f'{nombre}.png') as cap:
